@@ -7,7 +7,6 @@ App.register({
   id: 'bloq',
   name: 'Bloq',
   icon: ICONS.bloq,
-  desc: 'Junta colores',
   colors: ['#ef6a5a', '#b31b1e'],
   tiers: [20, 30, 60],   // puntos: muy mal < 20 ≤ regular < 30 ≤ casi bien < 60 ≤ bien
 

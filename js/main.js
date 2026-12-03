@@ -42,7 +42,7 @@
         b.style.setProperty('--c2', g.colors[1]);
         b.innerHTML =
           `<div class="emoji">${g.icon}</div>` +
-          `<div><div class="name">${g.name}</div><div class="desc">${g.desc}</div></div>` +
+          `<div><div class="name">${g.name}</div>${g.desc ? `<div class="desc">${g.desc}</div>` : ""}</div>` +
           (g.soon ? '<span class="tag">Pronto</span>' : '');
         b.onclick = () => this.open(g);
         grid.appendChild(b);

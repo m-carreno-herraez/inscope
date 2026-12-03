@@ -45,9 +45,8 @@
 
   App.register({
     id: 'trivia',
-    name: 'Trivia',
+    name: 'Pasapalabra',
     icon: ICONS.trivia,
-    desc: '6 preguntas',
     colors: ['#2fd39a', '#139a6e'],
     tiers: [2, 4, 5],   // aciertos: muy mal < 2 ≤ regular < 4 ≤ casi bien < 5 ≤ bien
 

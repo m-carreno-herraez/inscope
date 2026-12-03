@@ -64,7 +64,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .game-card:active { transform: scale(.96); }
 .game-card .emoji { width: 58px; height: 58px; filter: drop-shadow(0 3px 4px rgba(0,0,0,.18)); }
 .game-card .emoji svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.game-card .name { font-size: 22px; margin-top: 10px; }
+.game-card .name { font-size: clamp(18px, 5.2vw, 22px); margin-top: 10px; }
 .game-card .desc { font-size: 13px; opacity: .9; margin-top: 3px; }
 .game-card .tag {
   position: absolute; top: 12px; right: 12px; font-size: 12px;
