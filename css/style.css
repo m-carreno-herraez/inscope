@@ -109,10 +109,46 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 }
 .btn.primary { background: var(--accent); border: 0; color: #fff; box-shadow: 0 6px 14px -6px rgba(161, 0, 255, .6); }
 .btn:active { transform: scale(.96); }
-.qr-box { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px; margin: 12px auto; width: 240px; height: 240px;
-  display: grid; place-items: center; color: #333; }
-.qr-box svg, .qr-box img { width: 100%; height: 100%; }
-.qr-url { font-size: 12px; color: var(--muted); word-break: break-all; margin: 0 0 14px; font-family: system-ui, sans-serif; }
+/* ---------- ACCESOS RÁPIDOS (Zara / Meditación) ---------- */
+.quick { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: -4px 0 16px; }
+.quick-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 10px; border-radius: 14px; font-size: 17px; text-decoration: none;
+  transition: transform .12s ease;
+}
+.quick-btn:active { transform: scale(.96); }
+.quick-btn.zara { background: #111; color: #fff; }
+.quick-btn.med { background: linear-gradient(135deg, #ffb347, #ff6a3d); color: #fff; box-shadow: 0 6px 14px -8px #ff6a3d; }
+
+/* ---------- MEDITACIÓN ---------- */
+#game.no-score .scorebox { visibility: hidden; }
+#game[data-screen="meditacion"] .topbar { background: #ff8a3d; border-bottom-color: transparent; color: #fff; }
+#game[data-screen="meditacion"] .topbar .icon-btn { background: rgba(255,255,255,.22); border-color: transparent; color: #fff; }
+.md-wrap {
+  height: 100%; display: flex; align-items: center; justify-content: center; text-align: center;
+  background: linear-gradient(180deg, #ff8a3d 0%, #ff7a3a 55%, #f2643a 100%); color: #fff; padding: 20px;
+}
+.md-intro { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.md-line, .md-start { opacity: 0; transform: translateY(10px); transition: opacity .8s ease, transform .8s ease; }
+.md-line.show, .md-start.show { opacity: 1; transform: none; }
+.md-line { margin: 0; font-size: 26px; line-height: 1.2; }
+.md-big { font-size: 56px; margin-top: 10px; }
+.md-start, .md-stop {
+  margin-top: 26px; padding: 14px 28px; border-radius: 999px; font-size: 18px;
+  background: #fff; color: #e8572a; box-shadow: 0 8px 20px -10px rgba(120, 30, 0, .6);
+}
+.md-stop { background: rgba(255,255,255,.22); color: #fff; margin-top: 18px; }
+.md-breath { display: flex; flex-direction: column; align-items: center; }
+.md-sun-box { width: min(72vw, 320px, 46dvh); aspect-ratio: 1; display: grid; place-items: center; }
+.md-sun {
+  width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center;
+  background: linear-gradient(180deg, #fff4b8 0%, #ffd56b 22%, #ffa94d 45%, #ff6b5b 70%, #c23d6e 100%);
+  box-shadow: 0 0 60px 10px rgba(255, 225, 150, .55), 0 0 140px 30px rgba(255, 190, 120, .35);
+  transform: scale(.62);
+}
+.md-count { font-size: 54px; color: rgba(255,255,255,.95); text-shadow: 0 2px 10px rgba(160, 40, 60, .35); }
+.md-label { margin: 26px 0 0; font-size: 30px; }
+.md-cycles { margin: 6px 0 0; font-size: 15px; opacity: .85; }
 
 /* ---------- MENSAJE CENTRAL REUTILIZABLE ---------- */
 .hint {

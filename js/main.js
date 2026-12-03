@@ -14,9 +14,7 @@
       $('backBtn').onclick = () => this.goHome();
       $('menuBtn').onclick = () => this.goHome();
       $('retryBtn').onclick = () => this.restart();
-      $('qrBtn').onclick = () => this.showQR();
-      $('qrClose').onclick = () => $('qrModal').classList.add('hidden');
-      $('copyBtn').onclick = () => this.copyLink();
+      $('medBtn').onclick = () => this.open(App.meditation);
       // Evita el zoom por doble toque y el menú contextual en iOS/Android.
       document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
       document.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -44,6 +42,8 @@
       $('home').classList.add('hidden');
       $('game').classList.remove('hidden');
       $('gameTitle').textContent = def.name;
+      $('game').classList.toggle('no-score', !!def.noScore);
+      $('game').dataset.screen = def.id;
       history.pushState({ game: def.id }, '');
       this.launch(def);
     },
@@ -97,32 +97,6 @@
       setTimeout(() => $('overlay').classList.remove('hidden'), 450);
     },
 
-    /* ---------- QR para compartir ---------- */
-    siteUrl() { return location.href.split('#')[0].split('?')[0]; },
-
-    showQR() {
-      const url = this.siteUrl();
-      $('qrUrl').textContent = url;
-      $('qrModal').classList.remove('hidden');
-      const draw = () => {
-        const qr = window.qrcode(0, 'M');
-        qr.addData(url);
-        qr.make();
-        $('qrBox').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
-      };
-      if (window.qrcode) return draw();
-      const s = document.createElement('script');
-      s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
-      s.onload = draw;
-      s.onerror = () => { $('qrBox').textContent = 'Sin conexión: no se pudo generar el QR'; };
-      document.head.appendChild(s);
-    },
-
-    copyLink() {
-      const url = this.siteUrl();
-      const done = () => { $('copyBtn').textContent = '¡Copiado!'; setTimeout(() => ($('copyBtn').textContent = 'Copiar enlace'), 1500); };
-      if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, () => {});
-    },
   };
 
   /* ---------- Utilidades compartidas por los juegos ---------- */
