@@ -18,7 +18,7 @@
 
   // Muñecos 2D simples: solo peinado, colores y ropa
   const CAST = {
-    teresa:    { skin: '#f1c7a5', hair: '#46281a', hs: 'shoulder', len: 23, top: 'blazer', tc: '#18181d', tee: '#ffffff', pants: '#18181d', shoes: '#f4f4f4' },
+    teresa:    { skin: '#f1c7a5', hair: '#46281a', hs: 'shoulder', len: 21, top: 'blazer', tc: '#18181d', tee: '#ffffff', pants: '#18181d', shoes: '#f4f4f4' },
     gontxi:    { skin: '#e8b793', hair: '#2b1c14', hs: 'curly', top: 'shirt', tc: '#8fb8ea', pants: '#2e3a58', shoes: '#2a2a30', cig: true },
     marta:     { skin: '#f0c9aa', hair: '#a8805a', hs: 'long', len: 34, top: 'jacket', tc: '#1d2331', tee: '#2a2a33', pants: '#242a3a', shoes: '#25252b' },
     marisa:    { skin: '#efc3a2', hair: '#d6a23f', hs: 'bob', len: 12, glasses: true, top: 'tee', tc: '#1f6fd1', text: 'SANDOZ', pants: '#4d79b3', shoes: '#f4f4f4', wide: true },
@@ -59,17 +59,38 @@
   }
 
   function hairBack(c, hx, hy, ch, flow, t) {
-    const len = ch.len || 20;
-    const wv = Math.sin(t * 13) * 2.4 * flow + (ch.wavy ? Math.sin(t * 3) * 1.2 : 0);
-    const tx = hx - 9 - flow * len * 0.95, ty = hy + 4 + len * (0.9 - 0.75 * flow) + wv;
+    const len = (ch.len || 20) * 0.95, N = 10, step = len / N;
+    const wob = (s) => Math.sin(t * 11 - s * 6) * 0.2 * flow * s + (ch.wavy ? Math.sin(t * 3 - s * 4) * 0.1 : 0);
+    const wide = ch.hs === 'bob' ? 12 : 15;
+    let x = hx - 7, y = hy + 2;
+    const L = [], R = [];
+    for (let i = 0; i <= N; i++) {
+      const s = i / N;
+      // PI/2 = hacia abajo, PI = hacia atrás: con la velocidad la melena se levanta
+      const ang = Math.PI / 2 + flow * (Math.PI / 2) * (0.5 + 0.5 * s) + wob(s);
+      const w = wide * (0.9 + 0.25 * Math.sin(Math.min(1, s * 1.3) * Math.PI * 0.75)) * (s > 0.75 ? 1 + 0.22 * Math.sin(i * 2.6 + t * 8) : 1) * (1 - 0.4 * Math.max(0, (s - 0.8) / 0.2));
+      const nx = -Math.sin(ang), ny = Math.cos(ang);
+      L.push([x + (nx * w) / 2, y + (ny * w) / 2]); R.push([x - (nx * w) / 2, y - (ny * w) / 2]);
+      x += Math.cos(ang) * step; y += Math.sin(ang) * step;
+    }
+    c.fillStyle = ch.hair; c.strokeStyle = ch.hair; c.lineWidth = 2; c.lineJoin = 'round';
+    c.beginPath(); c.ellipse(hx - 5.5, hy - 0.5, 9.5, 12.8, 0, 0, TAU); c.fill();      // volumen tras la cabeza
+    c.beginPath(); c.moveTo(L[0][0], L[0][1]);
+    for (let i = 1; i <= N; i++) c.lineTo(L[i][0], L[i][1]);
+    for (let i = N; i >= 0; i--) c.lineTo(R[i][0], R[i][1]);
+    c.closePath(); c.fill(); c.stroke();
+  }
+
+  // Mechón de pelo suelto por delante, junto a la cara (cae sobre el hombro; con la velocidad se echa hacia atrás)
+  function hairLock(c, hx, hy, ch, flow) {
+    const Ln = (ch.len || 20) * 0.55 * (1 - 0.55 * flow), sw = flow * 9;
     c.fillStyle = ch.hair;
     c.beginPath();
-    c.moveTo(hx + 3, hy - 11.5);
-    c.bezierCurveTo(hx - 12, hy - 15, hx - 16, hy - 2, hx - 12.5, hy + 8);
-    c.bezierCurveTo(hx - 14 - flow * 6, hy + 6 + len * 0.3 * (1 - flow), tx + 5, ty - 7 - flow * 3, tx, ty);
-    if (ch.wavy) c.quadraticCurveTo(tx + 3, ty + 7, tx + 8, ty + 1);
-    const th = 5 + len * 0.16;
-    c.bezierCurveTo(tx + 8, ty + th, hx - 5 - flow * 4, hy + 11 + th * (1 - flow * 0.4), hx + 1, hy + 9);
+    c.moveTo(hx + 4.5, hy - 9.6);
+    c.quadraticCurveTo(hx - 8.5, hy - 8, hx - 8 - sw * 0.3, hy + 6);
+    c.quadraticCurveTo(hx - 8.5 - sw, hy + 11 + Ln * 0.6, hx - 6 - sw, hy + 12 + Ln);
+    c.quadraticCurveTo(hx - 1 - sw, hy + 15 + Ln, hx + 0.5 - sw * 0.8, hy + 9 + Ln * 0.65);
+    c.quadraticCurveTo(hx + 3.8, hy + 0.5, hx + 4.5, hy - 9.6);
     c.closePath(); c.fill();
   }
 
@@ -83,7 +104,7 @@
   }
 
   function face(c, ch, hx, hy, mood, t) {
-    c.fillStyle = shade(ch.skin, 0.9); circle(c, hx - 3.5, hy + 1, 2.6);               // oreja
+    if (!ch.len) { c.fillStyle = shade(ch.skin, 0.9); circle(c, hx - 3.5, hy + 1, 2.6); }   // oreja (tapada si el pelo es suelto)
     c.fillStyle = shade(ch.skin, 0.93); circle(c, hx + 11.2, hy + 1.8, 1.7);           // nariz
     if (ch.stubble) {
       c.save(); c.beginPath(); c.arc(hx, hy, 11.5, 0, TAU); c.clip();
@@ -187,6 +208,7 @@
     c.fillStyle = ch.skin; circle(c, hx, hy, 11.5);
     face(c, ch, hx, hy, mood, t);
     // pelo delantero
+    if (ch.len) { c.fillStyle = ch.hair; c.beginPath(); c.ellipse(hx - 6.4, hy + 1.5, 6.6, 11.4, 0, 0, TAU); c.fill(); }   // cubre la nuca y la oreja
     if (ch.hs === 'curly') {
       c.fillStyle = ch.hair;
       for (let i = 0; i < 9; i++) { const ang = Math.PI * 0.95 + (i * Math.PI * 1.12) / 8; circle(c, hx + Math.cos(ang) * 11.6, hy + Math.sin(ang) * 11.6, 4.7 + (i % 2) * 0.8); }
@@ -199,6 +221,7 @@
     } else {
       hairCap(c, hx, hy, ch.hair, 11.5, ch.hs === 'bob' ? 0.7 : 0.62);
     }
+    if (ch.hs === 'shoulder' || ch.hs === 'long') hairLock(c, hx, hy, ch, flow);
     // brazo cercano + objeto
     const nearArm = limb(c, 0, -30, arms[1][0], 14, arms[1][1], 13, 6.4, sleeve);
     if (ch.text) { c.fillStyle = '#fff'; c.font = `5.6px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ch.text, 0.5, -20); }
