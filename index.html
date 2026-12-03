@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#fbf3e6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>PlayVantage</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="fonts/peace-sans.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- MENÚ PRINCIPAL -->
+  <section id="home" class="screen">
+    <header class="home-head">
+      <img class="logo" src="assets/logo.png" alt="Logo">
+      <div class="home-title">
+        <h1>PlayVantage</h1>
+        <p class="sub">Añade más habilidades a tu scope</p>
+      </div>
+      <button id="qrBtn" class="icon-btn" aria-label="Compartir con QR">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm11-2h2v2h-2v-2zm-3 0h2v3h-2v-3zm5 2h3v2h-3v-2zm-5 3h3v3h-3v-3zm5 1h3v2h-3v-2zm-2 1h2v1h-2v-1z"/></svg>
+      </button>
+    </header>
+    <div id="grid" class="grid"></div>
+    <footer class="foot">Acuérdate de dejar la cuchara en el ordenador</footer>
+  </section>
+
+  <!-- PANTALLA DE JUEGO -->
+  <section id="game" class="screen hidden">
+    <div class="topbar">
+      <button id="backBtn" class="icon-btn" aria-label="Volver al menú">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h2 id="gameTitle"></h2>
+      <div class="scorebox">
+        <span id="score">0</span>
+        <small>puntos</small>
+      </div>
+    </div>
+    <div id="stage"></div>
+
+    <div id="overlay" class="overlay hidden">
+      <div class="card-pop">
+        <h3 id="ovTitle">Fin de la partida</h3>
+        <div class="ov-score" id="ovScore">0</div>
+        <p class="ov-text" id="ovText"></p>
+        <div class="ov-actions">
+          <button id="retryBtn" class="btn primary">Otra vez</button>
+          <button id="menuBtn" class="btn">Menú</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL QR -->
+  <div id="qrModal" class="overlay hidden">
+    <div class="card-pop">
+      <h3>Escanea para jugar</h3>
+      <div id="qrBox" class="qr-box">Generando…</div>
+      <p class="qr-url" id="qrUrl"></p>
+      <div class="ov-actions">
+        <button id="copyBtn" class="btn primary">Copiar enlace</button>
+        <button id="qrClose" class="btn">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/games/piano.js"></script>
+  <script src="js/games/flappy.js"></script>
+  <script src="js/games/tetris.js"></script>
+  <script src="js/games/g2048.js"></script>
+  <script src="js/data/questions.js"></script>
+  <script src="js/games/trivia.js"></script>
+  <script src="js/games/bloq.js"></script>
+  <script>App.boot();</script>
+</body>
+</html>

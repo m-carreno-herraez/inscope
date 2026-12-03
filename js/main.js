@@ -1,0 +1,203 @@
+/* PlayVantage — núcleo: menú, pantalla de juego y utilidades compartidas.
+   Sin usuarios ni progreso guardado: cada partida empieza de cero. */
+(function () {
+  const $ = (id) => document.getElementById(id);
+
+  const App = {
+    games: [],
+    current: null,   // { def, instance }
+
+    register(def) { this.games.push(def); },
+
+    boot() {
+      this.renderHome();
+      $('backBtn').onclick = () => this.goHome();
+      $('menuBtn').onclick = () => this.goHome();
+      $('retryBtn').onclick = () => this.restart();
+      $('qrBtn').onclick = () => this.showQR();
+      $('qrClose').onclick = () => $('qrModal').classList.add('hidden');
+      $('copyBtn').onclick = () => this.copyLink();
+      // Evita el zoom por doble toque y el menú contextual en iOS/Android.
+      document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
+      document.addEventListener('contextmenu', (e) => e.preventDefault());
+      window.addEventListener('popstate', () => { if (this.current) this.goHome(true); });
+    },
+
+    renderHome() {
+      const grid = $('grid');
+      grid.innerHTML = '';
+      for (const g of this.games) {
+        const b = document.createElement('button');
+        b.className = 'game-card' + (g.soon ? ' soon' : '');
+        b.style.setProperty('--c1', g.colors[0]);
+        b.style.setProperty('--c2', g.colors[1]);
+        b.innerHTML =
+          `<div class="emoji">${g.icon}</div>` +
+          `<div><div class="name">${g.name}</div><div class="desc">${g.desc}</div></div>` +
+          (g.soon ? '<span class="tag">Pronto</span>' : '');
+        b.onclick = () => this.open(g);
+        grid.appendChild(b);
+      }
+    },
+
+    open(def) {
+      $('home').classList.add('hidden');
+      $('game').classList.remove('hidden');
+      $('gameTitle').textContent = def.name;
+      history.pushState({ game: def.id }, '');
+      this.launch(def);
+    },
+
+    launch(def) {
+      this.stop();
+      $('overlay').classList.add('hidden');
+      const stage = $('stage');
+      stage.innerHTML = '';
+      this.setScore(0);
+      let ended = false;
+      const api = {
+        stage,
+        setScore: (n) => this.setScore(n),
+        end: (score, text) => {
+          if (ended) return;
+          ended = true;
+          this.showEnd(score, text || '');
+        },
+      };
+      // Espera a que el layout esté listo para que el juego mida bien el escenario.
+      const session = { def, instance: {} };
+      this.current = session;
+      requestAnimationFrame(() => {
+        if (this.current === session) session.instance = def.start(api) || {};
+      });
+    },
+
+    restart() { if (this.current) this.launch(this.current.def); },
+
+    stop() {
+      if (this.current && this.current.instance.destroy) this.current.instance.destroy();
+      this.current = null;
+    },
+
+    goHome(fromPop) {
+      this.stop();
+      $('stage').innerHTML = '';
+      $('overlay').classList.add('hidden');
+      $('game').classList.add('hidden');
+      $('home').classList.remove('hidden');
+      if (!fromPop && history.state && history.state.game) history.back();
+    },
+
+    setScore(n) { $('score').textContent = n; },
+
+    showEnd(score, text) {
+      $('ovTitle').textContent = 'Fin de la partida';
+      $('ovScore').textContent = score;
+      $('ovText').textContent = text;
+      setTimeout(() => $('overlay').classList.remove('hidden'), 450);
+    },
+
+    /* ---------- QR para compartir ---------- */
+    siteUrl() { return location.href.split('#')[0].split('?')[0]; },
+
+    showQR() {
+      const url = this.siteUrl();
+      $('qrUrl').textContent = url;
+      $('qrModal').classList.remove('hidden');
+      const draw = () => {
+        const qr = window.qrcode(0, 'M');
+        qr.addData(url);
+        qr.make();
+        $('qrBox').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+      };
+      if (window.qrcode) return draw();
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+      s.onload = draw;
+      s.onerror = () => { $('qrBox').textContent = 'Sin conexión: no se pudo generar el QR'; };
+      document.head.appendChild(s);
+    },
+
+    copyLink() {
+      const url = this.siteUrl();
+      const done = () => { $('copyBtn').textContent = '¡Copiado!'; setTimeout(() => ($('copyBtn').textContent = 'Copiar enlace'), 1500); };
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, () => {});
+    },
+  };
+
+  /* ---------- Utilidades compartidas por los juegos ---------- */
+  const Util = {
+    /* Crea un canvas nítido (devicePixelRatio) que ocupa el elemento padre.
+       Si se pasa logicalW/H, el contenido se escala manteniendo proporción. */
+    canvas(parent, logicalW, logicalH) {
+      const cv = document.createElement('canvas');
+      parent.appendChild(cv);
+      const ctx = cv.getContext('2d');
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      const pw = parent.clientWidth, ph = parent.clientHeight;
+      let W, H, scale;
+      if (logicalW) {
+        scale = Math.min(pw / logicalW, ph / logicalH);
+        W = logicalW; H = logicalH;
+      } else {
+        scale = 1; W = pw; H = ph;
+      }
+      cv.style.width = W * scale + 'px';
+      cv.style.height = H * scale + 'px';
+      cv.style.margin = '0 auto';
+      cv.width = Math.round(W * scale * dpr);
+      cv.height = Math.round(H * scale * dpr);
+      ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+      // Convierte coordenadas de un evento a coordenadas lógicas del juego.
+      const toLocal = (e) => {
+        const r = cv.getBoundingClientRect();
+        return { x: (e.clientX - r.left) / scale, y: (e.clientY - r.top) / scale };
+      };
+      return { cv, ctx, W, H, toLocal };
+    },
+
+    /* Bucle de animación con delta en segundos; devuelve una función para pararlo. */
+    loop(fn) {
+      let last = performance.now(), id, alive = true;
+      const tick = (t) => {
+        if (!alive) return;
+        const dt = Math.min(0.05, (t - last) / 1000);
+        last = t;
+        fn(dt);
+        id = requestAnimationFrame(tick);
+      };
+      id = requestAnimationFrame(tick);
+      return () => { alive = false; cancelAnimationFrame(id); };
+    },
+
+    shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    },
+
+    roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    },
+
+    hint(parent, text) {
+      const d = document.createElement('div');
+      d.className = 'hint';
+      d.textContent = text;
+      parent.appendChild(d);
+      return d;
+    },
+  };
+
+  window.App = App;
+  window.Util = Util;
+})();
