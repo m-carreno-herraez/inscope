@@ -44,7 +44,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .home-head { display: flex; align-items: center; gap: 14px; margin: 6px 2px 20px; }
 .logo { width: 68px; height: 68px; flex: 0 0 auto; object-fit: contain; }
 .home-title { flex: 1; min-width: 0; }
-.home-head h1 { margin: 0; font-size: 36px; line-height: 1; color: var(--text); }
+.home-head h1 { margin: 0; font-size: clamp(24px, 7.6vw, 36px); line-height: 1; color: var(--text); white-space: nowrap; }
 .sub { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
 .icon-btn {
   width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; flex: 0 0 auto;
@@ -109,16 +109,26 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 }
 .btn.primary { background: var(--accent); border: 0; color: #fff; box-shadow: 0 6px 14px -6px rgba(161, 0, 255, .6); }
 .btn:active { transform: scale(.96); }
-/* ---------- ACCESOS RÁPIDOS (Zara / Meditación) ---------- */
-.quick { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: -4px 0 16px; }
-.quick-btn {
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  padding: 12px 10px; border-radius: 14px; font-size: 17px; text-decoration: none;
-  transition: transform .12s ease;
+/* ---------- BOTÓN (+) CON DESPLEGABLE (Zara / Meditación) ---------- */
+.plus-wrap { position: relative; flex: 0 0 auto; }
+.plus-btn { background: var(--accent); border-color: var(--accent); color: #fff; transition: transform .2s ease; }
+.plus-btn[aria-expanded="true"] svg { transform: rotate(45deg); }
+.plus-btn svg { transition: transform .2s ease; }
+.plus-menu {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; min-width: 190px;
+  background: var(--bg2); border: 1px solid var(--line); border-radius: 16px; padding: 6px;
+  box-shadow: 0 14px 30px -12px rgba(60, 30, 10, .35);
+  animation: drop .16s ease-out; transform-origin: top right;
 }
-.quick-btn:active { transform: scale(.96); }
-.quick-btn.zara { background: #111; color: #fff; }
-.quick-btn.med { background: linear-gradient(135deg, #ffb347, #ff6a3d); color: #fff; box-shadow: 0 6px 14px -8px #ff6a3d; }
+@keyframes drop { from { opacity: 0; transform: scale(.92) translateY(-4px); } to { opacity: 1; transform: none; } }
+.plus-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px; border-radius: 11px;
+  font-size: 17px; color: var(--text); text-decoration: none; text-align: left;
+}
+.plus-item:active, .plus-item:hover { background: var(--panel); }
+.plus-ic { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; color: #fff; flex: 0 0 auto; }
+.plus-ic.zara { background: #111; }
+.plus-ic.med { background: linear-gradient(135deg, #ffb347, #ff6a3d); }
 
 /* ---------- MEDITACIÓN ---------- */
 #game.no-score .scorebox { visibility: hidden; }

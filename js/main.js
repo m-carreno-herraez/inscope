@@ -14,6 +14,17 @@
       $('backBtn').onclick = () => this.goHome();
       $('menuBtn').onclick = () => this.goHome();
       $('retryBtn').onclick = () => this.restart();
+      // Botón (+): despliega Zara y Meditación; se cierra al tocar fuera o al elegir
+      const plus = $('plusBtn'), menu = $('plusMenu');
+      const setMenu = (open) => { menu.classList.toggle('hidden', !open); plus.setAttribute('aria-expanded', open); };
+      plus.onclick = (e) => { e.stopPropagation(); setMenu(menu.classList.contains('hidden')); };
+      // Con el menú abierto, un toque fuera solo lo cierra (no abre lo que haya debajo)
+      document.addEventListener('click', (e) => {
+        if (menu.classList.contains('hidden') || menu.contains(e.target) || plus.contains(e.target)) return;
+        e.stopPropagation(); e.preventDefault();
+        setMenu(false);
+      }, true);
+      menu.querySelectorAll('.plus-item').forEach((it) => it.addEventListener('click', () => setMenu(false)));
       $('medBtn').onclick = () => this.open(App.meditation);
       // Evita el zoom por doble toque y el menú contextual en iOS/Android.
       document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
