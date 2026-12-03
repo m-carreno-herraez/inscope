@@ -24,7 +24,7 @@
     marisa:    { skin: '#efc3a2', hair: '#d6a23f', hs: 'bob', len: 12, glasses: true, top: 'tee', tc: '#1f6fd1', text: 'SANDOZ', pants: '#4d79b3', shoes: '#f4f4f4', wide: true },
     ale:       { skin: '#e6b58f', hair: '#241811', hs: 'short', top: 'suit', tc: '#1e2b57', tie: '#304f96', pants: '#1e2b57', shoes: '#1b1b1f' },
     floquet:   { skin: '#e2b08a', hair: '#3b3836', hs: 'short', stubble: true, top: 'suit', tc: '#232733', tie: '#78b0e6', pants: '#232733', shoes: '#1b1b1f' },
-    esperanza: { skin: '#efc6a4', hair: '#9c8b7a', hs: 'bun', top: 'smock', tc: '#3f7bd1', pants: '#2d3a52', shoes: '#f0f0f0', mop: true, gloves: '#f4d03f' },
+    esperanza: { skin: '#a96b45', hair: '#6b4226', hs: 'bun', top: 'smock', tc: '#3f7bd1', pants: '#2d3a52', shoes: '#f0f0f0', mop: true, gloves: '#f4d03f' },
     mercedes:  { skin: '#f1c8a8', hair: '#8d3a22', hs: 'long', len: 30, wavy: true, top: 'blazer', tc: '#f7f1e6', tee: '#3b2d3c', pants: '#e6dece', shoes: '#8a5a3b' },
   };
 
@@ -360,19 +360,16 @@
      OBSTÁCULOS
      ==================================================================== */
   const LOW = {
-    cone:  { w: 28, h: 40 }, box: { w: 46, h: 40 }, bin: { w: 32, h: 46 },
-    plant: { w: 36, h: 52 }, wet: { w: 38, h: 46 },
+    box: { w: 46, h: 40 }, bin: { w: 32, h: 46 }, plant: { w: 36, h: 52 },
+    suitcase: { w: 44, h: 40 }, bucket: { w: 34, h: 38 },
   };
-  const WORDS = ['KPI', 'Q4', 'ASAP', 'TALENT', 'SYNERGY', 'DEADLINE'];
+  const HIGH = ['lamp', 'hangplant', 'shirt', 'fan'];
+  const SHIRTS = ['#e4572e', '#2e86e4', '#f2b84b'];
 
   function drawLow(c, o, GY) {
     const { w, h } = LOW[o.type], x = o.sx - w / 2, y = GY;
     c.fillStyle = 'rgba(0,0,0,.16)'; c.beginPath(); c.ellipse(o.sx, y + 2, w * 0.6, 4, 0, 0, TAU); c.fill();
-    if (o.type === 'cone') {
-      c.fillStyle = '#ff7a2f'; c.beginPath(); c.moveTo(x + 4, y); c.lineTo(x + w - 4, y); c.lineTo(x + w / 2 + 3, y - h); c.lineTo(x + w / 2 - 3, y - h); c.fill();
-      c.fillStyle = '#fff'; c.beginPath(); c.moveTo(x + 8, y - 14); c.lineTo(x + w - 8, y - 14); c.lineTo(x + w - 11, y - 22); c.lineTo(x + 11, y - 22); c.fill();
-      c.fillStyle = '#e0601a'; c.fillRect(x, y - 4, w, 4);
-    } else if (o.type === 'box') {
+    if (o.type === 'box') {
       c.fillStyle = '#c99a63'; Util.roundRect(c, x, y - h, w, h, 3); c.fill();
       c.fillStyle = '#e2bd8a'; c.fillRect(x + w / 2 - 4, y - h, 8, h); c.fillStyle = '#a97a47'; c.fillRect(x, y - 6, w, 6);
     } else if (o.type === 'bin') {
@@ -383,20 +380,59 @@
       c.fillStyle = '#3f9a52'; for (let k = 0; k < 7; k++) { c.beginPath(); c.ellipse(o.sx + (k - 3) * 5, y - 36, 5, 17, (k - 3) * 0.3, 0, TAU); c.fill(); }
       c.fillStyle = '#b7683f'; c.beginPath(); c.moveTo(x + 4, y - 22); c.lineTo(x + w - 4, y - 22); c.lineTo(x + w - 9, y); c.lineTo(x + 9, y); c.fill();
       c.fillStyle = '#9a5532'; c.fillRect(x + 2, y - 26, w - 4, 6);
-    } else {
-      c.fillStyle = '#ffd24d'; c.beginPath(); c.moveTo(x + 2, y); c.lineTo(x + w - 2, y); c.lineTo(x + w / 2 + 5, y - h); c.lineTo(x + w / 2 - 5, y - h); c.fill();
-      c.fillStyle = '#2a2a30'; c.font = `18px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('!', o.sx, y - h * 0.45);
+    } else if (o.type === 'suitcase') {
+      c.strokeStyle = '#40505a'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.arc(o.sx, y - h + 6, 9, Math.PI, 0); c.stroke();
+      c.fillStyle = '#2fb5a6'; Util.roundRect(c, x, y - h + 4, w, h - 8, 6); c.fill();
+      c.fillStyle = '#23958a'; c.fillRect(x + 9, y - h + 4, 5, h - 8); c.fillRect(x + w - 14, y - h + 4, 5, h - 8);
+      c.fillStyle = '#d6dde2'; c.fillRect(x + w / 2 - 3, y - h + 14, 6, 5);
+      c.fillStyle = '#2a2f36'; circle(c, x + 8, y - 3, 4); circle(c, x + w - 8, y - 3, 4);
+    } else {                                                                               // cubo
+      c.strokeStyle = '#8b94a0'; c.lineWidth = 2.5; c.lineCap = 'round'; c.beginPath(); c.ellipse(o.sx, y - h + 4, w / 2 - 1, 15, 0, Math.PI, 0); c.stroke();
+      c.fillStyle = '#f0b429'; c.beginPath(); c.moveTo(x + 2, y - h + 4); c.lineTo(x + w - 2, y - h + 4); c.lineTo(x + w - 6, y); c.lineTo(x + 6, y); c.fill();
+      c.fillStyle = '#d99a1a'; Util.roundRect(c, x - 1, y - h, w + 2, 7, 3); c.fill();
+      c.fillStyle = '#fff'; circle(c, x + 9, y - h, 4); circle(c, x + 17, y - h - 2, 5); circle(c, x + 25, y - h, 4);
+      c.fillStyle = '#d99a1a'; c.fillRect(x + 6, y - 14, w - 12, 3);
     }
   }
 
+  // Objetos que cuelgan del techo: hay que agacharse. Ocupan la franja [GY-112, GY-70].
   function drawHigh(c, o, GY) {
-    const w = 78, top = GY - 112, bot = GY - 70, x = o.sx - w / 2;
-    c.strokeStyle = '#6b6f80'; c.lineWidth = 2;
-    c.beginPath(); c.moveTo(x + 10, 0); c.lineTo(x + 10, top + 2); c.moveTo(x + w - 10, 0); c.lineTo(x + w - 10, top + 2); c.stroke();
-    c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(x + 3, top + 4, w, bot - top);
-    c.fillStyle = '#a100ff'; Util.roundRect(c, x, top, w, bot - top, 7); c.fill();
-    c.strokeStyle = '#fff'; c.lineWidth = 2; Util.roundRect(c, x + 4, top + 4, w - 8, bot - top - 8, 5); c.stroke();
-    c.fillStyle = '#fff'; c.font = `16px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(o.word, o.sx, (top + bot) / 2 + 1);
+    const sx = o.sx, top = GY - 112, bot = GY - 70;
+    c.lineCap = 'round';
+    if (o.type === 'lamp') {
+      c.strokeStyle = '#4b4f5f'; c.lineWidth = 2; c.beginPath(); c.moveTo(sx, -700); c.lineTo(sx, top + 4); c.stroke();
+      c.fillStyle = '#4b4f5f'; Util.roundRect(c, sx - 6, top, 12, 9, 3); c.fill();
+      c.fillStyle = '#f2b84b'; c.beginPath(); c.moveTo(sx - 12, top + 9); c.lineTo(sx + 12, top + 9); c.lineTo(sx + 33, bot - 6); c.lineTo(sx - 33, bot - 6); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.moveTo(sx - 9, top + 11); c.lineTo(sx - 3, top + 11); c.lineTo(sx - 16, bot - 8); c.lineTo(sx - 24, bot - 8); c.closePath(); c.fill();
+      c.fillStyle = '#d99a2b'; Util.roundRect(c, sx - 35, bot - 8, 70, 8, 3); c.fill();
+      c.fillStyle = 'rgba(255,240,170,.55)'; circle(c, sx, bot - 1, 9);
+    } else if (o.type === 'hangplant') {
+      c.strokeStyle = '#a68a64'; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(sx - 17, -700); c.lineTo(sx - 15, top + 18); c.moveTo(sx + 17, -700); c.lineTo(sx + 15, top + 18); c.moveTo(sx, -700); c.lineTo(sx, top + 14); c.stroke();
+      c.fillStyle = '#3f9a52';
+      for (let k = 0; k < 6; k++) { c.beginPath(); c.ellipse(sx + (k - 2.5) * 8, top + 14, 5, 15, (k - 2.5) * 0.45, 0, TAU); c.fill(); }
+      c.fillStyle = '#58b85c'; c.beginPath(); c.ellipse(sx - 24, bot - 8, 5, 13, 0.5, 0, TAU); c.fill(); c.beginPath(); c.ellipse(sx + 24, bot - 4, 5, 12, -0.5, 0, TAU); c.fill();
+      c.fillStyle = '#b7683f'; c.beginPath(); c.moveTo(sx - 21, top + 18); c.lineTo(sx + 21, top + 18); c.lineTo(sx + 14, bot - 2); c.lineTo(sx - 14, bot - 2); c.closePath(); c.fill();
+      c.fillStyle = '#9a5532'; c.fillRect(sx - 23, top + 16, 46, 6);
+    } else if (o.type === 'shirt') {
+      const col = SHIRTS[o.k];
+      c.strokeStyle = '#6b6f80'; c.lineWidth = 2; c.beginPath(); c.moveTo(sx, -700); c.lineTo(sx, top + 4); c.stroke();
+      c.strokeStyle = '#b9a07a'; c.lineWidth = 3; c.beginPath(); c.arc(sx, top + 6, 3.5, Math.PI * 0.2, Math.PI * 1.7); c.stroke();
+      c.beginPath(); c.moveTo(sx, top + 9); c.lineTo(sx - 24, top + 19); c.lineTo(sx + 24, top + 19); c.stroke();
+      c.fillStyle = col; c.beginPath();
+      c.moveTo(sx - 11, top + 17); c.lineTo(sx - 34, top + 27); c.lineTo(sx - 28, top + 38); c.lineTo(sx - 18, top + 33);
+      c.lineTo(sx - 18, bot); c.lineTo(sx + 18, bot); c.lineTo(sx + 18, top + 33); c.lineTo(sx + 28, top + 38); c.lineTo(sx + 34, top + 27); c.lineTo(sx + 11, top + 17);
+      c.quadraticCurveTo(sx, top + 26, sx - 11, top + 17); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.28)'; c.fillRect(sx - 18, top + 36, 36, 5);
+    } else {                                                                                // ventilador de techo
+      c.strokeStyle = '#6b6f80'; c.lineWidth = 3; c.beginPath(); c.moveTo(sx, -700); c.lineTo(sx, top + 6); c.stroke();
+      c.fillStyle = '#6b6f80'; Util.roundRect(c, sx - 15, top + 4, 30, 15, 6); c.fill();
+      c.fillStyle = '#4b4f5f'; Util.roundRect(c, sx - 6, top + 17, 12, 8, 3); c.fill();
+      const ph = performance.now() / 55;
+      c.fillStyle = 'rgba(120,90,60,.28)'; Util.roundRect(c, sx - 40, top + 25, 80, 9, 4.5); c.fill();
+      c.fillStyle = '#8a6a48';
+      for (let k = 0; k < 3; k++) { const bx = sx + Math.cos(ph + k * 2.094) * 33; c.beginPath(); c.ellipse(bx, top + 29.5, 14 - Math.abs(Math.sin(ph + k * 2.094)) * 4, 4.5, 0, 0, TAU); c.fill(); }
+    }
   }
 
   /* ====================================================================
@@ -449,11 +485,11 @@
   /* ====================================================================
      JUEGO
      ==================================================================== */
-  App.runnerKit = { drawPerson, CAST, THEMES, LEVELS };   // (útil para pruebas)
+  App.runnerKit = { drawPerson, CAST, THEMES, LEVELS, drawLow, drawHigh, LOW, HIGH };   // (útil para pruebas)
 
   App.register({
     id: 'runner',
-    name: 'Corre, Tere',
+    name: 'Office Surfers',
     icon: '',
     wide: true,
     art: drawCardArt,
@@ -461,22 +497,24 @@
     tiers: [150, 500, 1100],   // metros
 
     start(api) {
-      const W = 300;
+      const W = 380;
       const sw = api.stage.clientWidth, sh = api.stage.clientHeight;
       const H = Math.max(560, Math.min(820, Math.round((W * sh) / sw)));
       const { cv, ctx } = Util.canvas(api.stage, W, H);
       const padTop = Math.max(0, (sh - parseFloat(cv.style.height)) / 2);
       cv.style.marginTop = padTop + 'px';
       api.stage.style.background = '#1d1633';
-      const GY = H - 130, TX = 112;
+      const S = 0.85;                                // tamaño de los muñecos y objetos
+      const GY = H - 130, TX = 200;                  // Teresa, más adelantada
 
       // ---- parámetros ----
       const TAP = 45, DRAG = 0.7, VMAX = 460;       // cada toque suma 45; sin tocar, pierde ~50 % cada segundo
-      const GAP_MAX = 270, GAP_CATCH = 30;
-      const JUMP_V = 560, GRAV = 1700, SLIDE_T = 0.55;
+      const GAP_MAX = TX - 46, GAP_CATCH = 26;       // separación máxima = la que cabe en pantalla
+      const GAP_RATE = 0.58;                          // cuánto se abre o cierra la distancia por cada px/s de diferencia
+      const JUMP_V = 520, GRAV = 1700, SLIDE_T = 0.55;
 
       // ---- estado ----
-      let lvl = 0, dist = 0, lvlStart = 0, v = 0, gap = 215;
+      let lvl = 0, dist = 0, lvlStart = 0, v = 0, gap = GAP_MAX * 0.8, enterT = 1;
       let started = false, state = 'play';          // play | caught | won
       let t = 0, phase = 0, cPhase = 0;
       const T = { h: 0, vy: 0, slide: 0, stun: 0, inv: 0 };
@@ -532,27 +570,27 @@
         const high = R(nextObs, 9) < 0.36;
         const keys = Object.keys(LOW);
         obs.push(high
-          ? { kind: 'high', x: nextObs, word: WORDS[Math.floor(R(nextObs, 3) * WORDS.length)] }
+          ? { kind: 'high', x: nextObs, type: HIGH[Math.floor(R(nextObs, 3) * HIGH.length)], k: Math.floor(R(nextObs, 8) * SHIRTS.length) }
           : { kind: 'low', x: nextObs, type: keys[Math.floor(R(nextObs, 4) * keys.length)] });
         nextObs += 400 + R(nextObs, 5) * 240;
       };
 
       const hits = (o) => {
         const sx = TX + (o.x - dist);
-        const tl = TX - 10, tr = TX + 10;
-        const top = GY - T.h - (T.slide > 0 ? 44 : 96), bot = GY - T.h;
+        const tl = TX - 10 * S, tr = TX + 10 * S;
+        const top = GY - T.h - (T.slide > 0 ? 44 : 96) * S, bot = GY - T.h;
         if (o.kind === 'low') {
           const { w, h } = LOW[o.type];
-          return tr > sx - w / 2 + 3 && tl < sx + w / 2 - 3 && bot > GY - h + 8;
+          return tr > sx - (w / 2 - 3) * S && tl < sx + (w / 2 - 3) * S && bot > GY - (h - 8) * S;
         }
-        return tr > sx - 36 && tl < sx + 36 && top < GY - 70 && bot > GY - 112;
+        return tr > sx - 34 * S && tl < sx + 34 * S && top < GY - 70 * S && bot > GY - 112 * S;
       };
 
       const levelUp = () => {
         prevChaser = { id: LEVELS[lvl].id, x: TX - gap, t: 0 };
         lvl++;
         if (lvl >= LEVELS.length) { state = 'won'; endAt = t + 2.4; return; }
-        lvlStart = dist; gap = Math.max(gap, 215);
+        lvlStart = dist; gap = Math.max(gap, GAP_MAX * 0.8); enterT = 0;
         themeFrom = theme; theme = LEVELS[lvl].theme; themeT = 0;
         showBanner(`Nivel ${lvl + 1} · ${LEVELS[lvl].name}`);
       };
@@ -567,6 +605,7 @@
         t += dt;
         if (banner.t > 0) banner.t -= dt;
         if (themeT < 1) themeT = Math.min(1, themeT + dt / 1.6);
+        if (enterT < 1) enterT = Math.min(1, enterT + dt / 0.9);
         if (shake > 0) shake -= dt;
         if (flash > 0) flash -= dt;
         if (prevChaser) { prevChaser.t += dt; if (prevChaser.t > 0.9) prevChaser = null; }
@@ -574,7 +613,7 @@
         if (state === 'play' && started) {
           v *= Math.exp(-DRAG * dt);
           dist += v * dt;
-          gap = Math.min(GAP_MAX, gap + (v - LEVELS[lvl].speed) * dt);
+          gap = Math.min(GAP_MAX, gap + (v - LEVELS[lvl].speed) * GAP_RATE * dt);
           cPhase += LEVELS[lvl].speed * 0.075 * dt;
           if (gap <= GAP_CATCH) { state = 'caught'; v = 0; endAt = t + 2.4; }
           else if (dist - lvlStart >= LEVELS[lvl].dist) levelUp();
@@ -612,7 +651,12 @@
         ctx.save();
         if (shake > 0) ctx.translate((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 4);
         drawBg();
-        for (const o of obs) { o.sx = TX + (o.x - dist); if (o.sx < -80 || o.sx > W + 80) continue; o.kind === 'low' ? drawLow(ctx, o, GY) : drawHigh(ctx, o, GY); }
+        for (const o of obs) {
+          o.sx = TX + (o.x - dist); if (o.sx < -80 || o.sx > W + 80) continue;
+          ctx.save(); ctx.translate(o.sx, GY); ctx.scale(S, S); ctx.translate(-o.sx, -GY);
+          o.kind === 'low' ? drawLow(ctx, o, GY) : drawHigh(ctx, o, GY);
+          ctx.restore();
+        }
 
         const cur = LEVELS[lvl] || LEVELS[LEVELS.length - 1];
         const cx = TX - gap;
@@ -621,31 +665,28 @@
         if (prevChaser) {
           const px = prevChaser.x - prevChaser.t * 200;
           ctx.globalAlpha = Math.max(0, 1 - prevChaser.t / 0.9);
-          drawPerson(ctx, CAST[prevChaser.id], px, GY, { pose: 'run', phase: cPhase, speed: 120, t, mood: 'happy' });
+          drawPerson(ctx, CAST[prevChaser.id], px, GY, { pose: 'run', phase: cPhase, speed: 120, t, mood: 'happy', scale: S });
           ctx.globalAlpha = 1;
         }
         // perseguidor
-        if (state !== 'won' && cx > -50) {
-          ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(cx, GY + 2, 24, 5, 0, 0, TAU); ctx.fill();
-          drawPerson(ctx, CAST[cur.id], cx, GY, { pose: speaking ? 'idle' : 'run', phase: cPhase, speed: speaking ? 0 : cur.speed, t, mood: speaking ? 'mean' : 'happy' });
+        if (state !== 'won') {
+          const ease = 1 - Math.pow(1 - enterT, 3), dx = -40 + (cx + 40) * ease;      // entra desde la izquierda
+          const idle = speaking || !started;
+          ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(dx, GY + 2, 24 * S, 5, 0, 0, TAU); ctx.fill();
+          drawPerson(ctx, CAST[cur.id], dx, GY, { pose: idle ? 'idle' : 'run', phase: cPhase, speed: idle ? 0 : cur.speed, t, mood: speaking ? 'mean' : 'happy', scale: S });
         }
         // Teresa
-        ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(TX, GY + 2, 22 - Math.min(8, T.h / 10), 5, 0, 0, TAU); ctx.fill();
+        ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(TX, GY + 2, (22 - Math.min(8, T.h / 10)) * S, 5, 0, 0, TAU); ctx.fill();
         let pose = 'run';
         if (speaking) pose = 'caught'; else if (T.stun > 0) pose = 'stumble'; else if (T.h > 0) pose = 'jump'; else if (T.slide > 0) pose = 'slide';
         if (state === 'won') pose = 'run';
         if (!(T.inv > 0 && Math.floor(t * 18) % 2 === 0 && T.stun <= 0)) {
-          drawPerson(ctx, CAST.teresa, TX, GY - T.h, { pose, phase, speed: state === 'won' ? 260 : v, t, mood: speaking ? 'scared' : 'happy' });
+          drawPerson(ctx, CAST.teresa, TX, GY - T.h, { pose, phase, speed: state === 'won' ? 260 : v, t, mood: speaking ? 'scared' : 'happy', scale: S });
         }
         // velocidad / peligro
         if (state === 'play' && started) {
           const danger = Math.max(0, 1 - (gap - GAP_CATCH) / 110);
           if (danger > 0) { const g = ctx.createLinearGradient(0, 0, 110, 0); g.addColorStop(0, `rgba(255,40,70,${0.5 * danger})`); g.addColorStop(1, 'rgba(255,40,70,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, 110, H); }
-          if (cx < -30 && gap < 220) {   // el perseguidor aún no se ve: aviso en el borde
-            const pulse = 0.6 + 0.4 * Math.sin(t * 10);
-            ctx.fillStyle = `rgba(255,60,90,${pulse})`; ctx.beginPath(); ctx.moveTo(8, GY - 70); ctx.lineTo(34, GY - 90); ctx.lineTo(34, GY - 50); ctx.closePath(); ctx.fill();
-            ctx.fillStyle = '#fff'; ctx.font = `15px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', 26, GY - 70);
-          }
           if (v < 55 && T.stun <= 0) { ctx.fillStyle = `rgba(255,255,255,${0.55 + 0.45 * Math.sin(t * 9)})`; ctx.font = `22px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(40,20,70,.7)'; ctx.strokeText('¡TOCA!', W / 2, GY + 70); ctx.fillText('¡TOCA!', W / 2, GY + 70); }
         }
         // barra de nivel
@@ -665,7 +706,7 @@
         }
         if (flash > 0) { ctx.fillStyle = `rgba(255,255,255,${flash * 2})`; ctx.fillRect(0, 0, W, H); }
         // frase al ser pillada
-        if (speaking) bubble(ctx, cur.name === 'Mercedes Oblanca' ? 'Mercedes' : cur.name, cur.say, cx, GY - 112, W);
+        if (speaking) bubble(ctx, cur.name === 'Mercedes Oblanca' ? 'Mercedes' : cur.name, cur.say, cx, GY - 104 * S, W);
         if (state === 'won' || state === 'won-done') {
           ctx.fillStyle = 'rgba(30,15,60,.78)'; Util.roundRect(ctx, W / 2 - 140, H * 0.3, 280, 50, 25); ctx.fill();
           ctx.fillStyle = '#fff'; ctx.font = `22px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('¡Has escapado de todos!', W / 2, H * 0.3 + 26);
@@ -686,7 +727,7 @@
           window.removeEventListener('keydown', onKey);
         },
         // Solo para pruebas
-        __test: { tap, jump, slide, state: () => ({ lvl, dist, v, gap, state, T, obs: obs.map((o) => ({ kind: o.kind, d: o.x - dist })) }), setLevel(n) { lvl = n; lvlStart = dist; theme = LEVELS[n].theme; themeT = 1; gap = 215; banner.t = 0; }, force(o) { Object.assign(T, o.T || {}); if (o.v != null) v = o.v; if (o.gap != null) gap = o.gap; if (o.started) { started = true; hint.remove(); } } },
+        __test: { tap, jump, slide, state: () => ({ lvl, dist, v, gap, state, T, obs: obs.map((o) => ({ kind: o.kind, d: o.x - dist })) }), addObs(o) { obs.push(Object.assign({ x: dist + o.d, k: 0 }, o)); }, setLevel(n) { lvl = n; lvlStart = dist; theme = LEVELS[n].theme; themeT = 1; gap = GAP_MAX * 0.8; banner.t = 0; enterT = 1; }, force(o) { Object.assign(T, o.T || {}); if (o.v != null) v = o.v; if (o.gap != null) gap = o.gap; if (o.started) { started = true; hint.remove(); } } },
       };
     },
   });
