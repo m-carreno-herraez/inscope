@@ -49,6 +49,7 @@
     icon: ICONS.trivia,
     desc: '6 preguntas',
     colors: ['#2fd39a', '#139a6e'],
+    tiers: [2, 4, 5],   // aciertos: muy mal < 2 ≤ regular < 4 ≤ casi bien < 5 ≤ bien
 
     start(api) {
       const qs = pickQuestions();
@@ -111,9 +112,8 @@
       };
 
       const finish = () => {
-        const msgs = ['¡Ánimo, a la próxima!', 'Puedes hacerlo mejor', 'No está mal', '¡Bien!', '¡Muy bien!', '¡Casi perfecto!', '¡Perfecto! 🏆'];
         wrap.innerHTML = '';
-        api.end(score, `${score}/${qs.length} aciertos · ${msgs[score] || ''}`);
+        api.end(score, `${score}/${qs.length} aciertos`);
       };
 
       render();

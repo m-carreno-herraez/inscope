@@ -5,6 +5,7 @@ App.register({
   icon: ICONS.g2048,
   desc: 'Une números iguales',
   colors: ['#ffb84d', '#ff6a3d'],
+  tiers: [1000, 3000, 7000],   // puntos: muy mal < 1000 ≤ regular < 3000 ≤ casi bien < 7000 ≤ bien
 
   start(api) {
     const N = 4, SLIDE_MS = 110;

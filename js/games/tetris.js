@@ -1,10 +1,10 @@
 /* Apilar — piezas de 4 cuadrados; completa líneas para borrarlas. */
 App.register({
-  id: 'tetris',
-  name: 'Apilar',
+  id: 'Teretris',
   icon: ICONS.tetris,
   desc: 'Completa líneas',
   colors: ['#b06bff', '#6a2fe0'],
+  tiers: [300, 1500, 4000],   // puntos: muy mal < 300 ≤ regular < 1500 ≤ casi bien < 4000 ≤ bien
 
   start(api) {
     const COLS = 10, ROWS = 20;

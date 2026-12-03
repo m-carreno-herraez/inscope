@@ -1,10 +1,10 @@
 /* Teclas — filas con una ficha negra que bajan; tócalas de abajo a arriba. */
 App.register({
   id: 'piano',
-  name: 'Teclas',
+  name: 'Piano Teretiles',
   icon: ICONS.piano,
-  desc: 'Toca las negras',
   colors: ['#4b4f6b', '#1d1f2e'],
+  tiers: [15, 40, 70],   // teclas: muy mal < 15 ≤ regular < 40 ≤ casi bien < 70 ≤ bien
 
   start(api) {
     const { cv, ctx, W, H, toLocal } = Util.canvas(api.stage);

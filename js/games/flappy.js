@@ -6,6 +6,7 @@ App.register({
   icon: ICONS.flappy,
   desc: 'Esquiva el laboratorio',
   colors: ['#36c2ff', '#2a6cf0'],
+  tiers: [3, 10, 20],   // obstáculos: muy mal < 3 ≤ regular < 10 ≤ casi bien < 20 ≤ bien
 
   start(api) {
     const W = 360, H = 640, GROUND = 86, GY = H - GROUND;

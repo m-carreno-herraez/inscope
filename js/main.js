@@ -101,8 +101,24 @@
 
     setScore(n) { $('score').textContent = n; },
 
+    /* Mensajes del final según lo bien o mal que haya ido */
+    MESSAGES: {
+      muyMal: ['cooked', 'en serio bro?', 'hermana...'],
+      regular: ['ánimo, al menos no ha sido un 0', 'mejor dedícate solo a la consultoría', 'boooooring'],
+      casiBien: ['vale vale, not bad'],
+      bien: ['WOOOOOO', 'no te valoran lo suficiente en Accenture, pásate a esto', 'TOMA'],
+    },
+
+    endMessage(score) {
+      const def = this.current && this.current.def;
+      const [a, b, c] = (def && def.tiers) || [1, 2, 3];
+      const level = score < a ? 'muyMal' : score < b ? 'regular' : score < c ? 'casiBien' : 'bien';
+      const list = this.MESSAGES[level];
+      return list[Math.floor(Math.random() * list.length)];
+    },
+
     showEnd(score, text) {
-      $('ovTitle').textContent = 'Fin de la partida';
+      $('ovTitle').textContent = this.endMessage(score);
       $('ovScore').textContent = score;
       $('ovText').textContent = text;
       setTimeout(() => $('overlay').classList.remove('hidden'), 450);

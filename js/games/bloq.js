@@ -9,6 +9,7 @@ App.register({
   icon: ICONS.bloq,
   desc: 'Junta colores',
   colors: ['#ef6a5a', '#b31b1e'],
+  tiers: [20, 30, 60],   // puntos: muy mal < 20 ≤ regular < 30 ≤ casi bien < 60 ≤ bien
 
   start(api) {
     const COLS = 6, ROWS = 8, START_POINTS = 20;
