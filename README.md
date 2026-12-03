@@ -11,6 +11,7 @@ Sin usuarios ni progreso guardado: entras, eliges un juego y juegas.
 | 2048    | Desliza y une números iguales                                       |
 | Pasapalabra | 6 preguntas por partida (una por categoría), banco de 200           |
 | Bloq    | Arrastra bloques y junta colores. Empiezas con 20 puntos, mover cuesta 1 y unir suma según el tamaño (2→1, 3→2, 4→8, 5→32, 6→128…). Tablero aleatorio en cada partida |
+| Corre, Tere | Teresa huye de siete perseguidores (uno por nivel). Toca para correr, desliza ↑ para saltar y ↓ para agacharte; si te pillan, cada uno dice su frase |
 
 Junto al título, el botón (+) despliega dos accesos: **Zara** (abre zara.com España) y **Meditación** (respiración guiada:
 inspira 4 s, mantén 4 s, suelta 6 s).

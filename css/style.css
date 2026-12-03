@@ -70,6 +70,10 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
   position: absolute; top: 12px; right: 12px; font-size: 12px;
   background: rgba(255,255,255,.25); padding: 3px 8px; border-radius: 999px;
 }
+.game-card.wide { grid-column: span 2; min-height: 150px; justify-content: flex-start; }
+.game-card.wide .name { margin-top: 0; font-size: 24px; }
+.card-art { position: absolute; left: 0; right: 0; bottom: 0; height: 100px; pointer-events: none; }
+.card-art canvas { width: 100%; height: 100%; display: block; }
 .foot { text-align: center; color: var(--muted); font-size: 12px; margin-top: auto; padding-top: 22px; }
 
 /* ---------- PANTALLA JUEGO ---------- */

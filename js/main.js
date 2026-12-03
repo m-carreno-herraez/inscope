@@ -37,15 +37,16 @@
       grid.innerHTML = '';
       for (const g of this.games) {
         const b = document.createElement('button');
-        b.className = 'game-card' + (g.soon ? ' soon' : '');
+        b.className = 'game-card' + (g.soon ? ' soon' : '') + (g.wide ? ' wide' : '');
         b.style.setProperty('--c1', g.colors[0]);
         b.style.setProperty('--c2', g.colors[1]);
         b.innerHTML =
-          `<div class="emoji">${g.icon}</div>` +
+          (g.icon ? `<div class="emoji">${g.icon}</div>` : '') +
           `<div><div class="name">${g.name}</div>${g.desc ? `<div class="desc">${g.desc}</div>` : ""}</div>` +
           (g.soon ? '<span class="tag">Pronto</span>' : '');
         b.onclick = () => this.open(g);
         grid.appendChild(b);
+        if (g.art) { const box = document.createElement('div'); box.className = 'card-art'; b.appendChild(box); g.art(box); }
       }
     },
 
@@ -69,10 +70,10 @@
       const api = {
         stage,
         setScore: (n) => this.setScore(n),
-        end: (score, text) => {
+        end: (score, text, title) => {
           if (ended) return;
           ended = true;
-          this.showEnd(score, text || '');
+          this.showEnd(score, text || '', title);
         },
       };
       // Espera a que el layout esté listo para que el juego mida bien el escenario.
@@ -117,8 +118,8 @@
       return list[Math.floor(Math.random() * list.length)];
     },
 
-    showEnd(score, text) {
-      $('ovTitle').textContent = this.endMessage(score);
+    showEnd(score, text, title) {
+      $('ovTitle').textContent = title || this.endMessage(score);
       $('ovScore').textContent = score;
       $('ovText').textContent = text;
       setTimeout(() => $('overlay').classList.remove('hidden'), 450);
