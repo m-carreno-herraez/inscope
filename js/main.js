@@ -14,6 +14,7 @@
       $('backBtn').onclick = () => this.goHome();
       $('menuBtn').onclick = () => this.goHome();
       $('retryBtn').onclick = () => this.restart();
+      $('howto').onclick = () => { if (this.howtoGo) this.howtoGo(); };
       // Botón (+): despliega Zara y Meditación; se cierra al tocar fuera o al elegir
       const plus = $('plusBtn'), menu = $('plusMenu');
       const setMenu = (open) => { menu.classList.toggle('hidden', !open); plus.setAttribute('aria-expanded', open); };
@@ -60,7 +61,7 @@
       this.launch(def);
     },
 
-    launch(def) {
+    launch(def, skipIntro) {
       this.stop();
       $('overlay').classList.add('hidden');
       const stage = $('stage');
@@ -79,16 +80,35 @@
       // Espera a que el layout esté listo para que el juego mida bien el escenario.
       const session = { def, instance: {} };
       this.current = session;
-      requestAnimationFrame(() => {
+      const begin = () => requestAnimationFrame(() => {
         if (this.current === session) session.instance = def.start(api) || {};
       });
+      // Al abrir el juego desde el menú: pantalla sombreada con las instrucciones; al tocarla empieza
+      if (def.howto && !skipIntro) this.showHowto(def, begin); else begin();
     },
 
-    restart() { if (this.current) this.launch(this.current.def); },
+    showHowto(def, begin) {
+      const h = $('howto');
+      h.querySelector('.howto-icon').innerHTML = def.icon || '';
+      h.querySelector('.howto-name').textContent = def.name;
+      h.querySelector('.howto-big').textContent = def.howto.big;
+      const box = h.querySelector('.howto-lines'); box.innerHTML = '';
+      (def.howto.lines || []).forEach((t) => { const p = document.createElement('p'); p.className = 'howto-line'; p.textContent = t; box.appendChild(p); });
+      h.classList.remove('hidden'); $('game').classList.add('howto-open');
+      this.howtoGo = () => { this.hideHowto(); begin(); };
+    },
+
+    hideHowto() {
+      this.howtoGo = null;
+      $('howto').classList.add('hidden'); $('game').classList.remove('howto-open');
+    },
+
+    restart() { if (this.current) this.launch(this.current.def, true); },
 
     stop() {
       if (this.current && this.current.instance.destroy) this.current.instance.destroy();
       this.current = null;
+      this.hideHowto();
     },
 
     goHome(fromPop) {

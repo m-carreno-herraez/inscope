@@ -9,6 +9,7 @@ App.register({
   icon: ICONS.bloq,
   colors: ['#ef6a5a', '#b31b1e'],
   tiers: [20, 30, 60],   // puntos: muy mal < 20 ≤ regular < 30 ≤ casi bien < 60 ≤ bien
+  howto: { big: 'Arrastra los bloques', lines: ['Júntalos con otro del mismo color', 'Cada movimiento cuesta 1 punto', 'Empiezas con 20 · «Terminar» cierra la partida'] },
 
   start(api) {
     const COLS = 6, ROWS = 8, START_POINTS = 20;

@@ -49,6 +49,7 @@
     icon: ICONS.trivia,
     colors: ['#2fd39a', '#139a6e'],
     tiers: [2, 4, 5],   // aciertos: muy mal < 2 ≤ regular < 4 ≤ casi bien < 5 ≤ bien
+    howto: { big: 'Responde 6 preguntas', lines: ['Elige la respuesta correcta entre las 4 opciones', 'Historia, banderas, mapas, cine, música y moda'] },
 
     start(api) {
       const qs = pickQuestions();

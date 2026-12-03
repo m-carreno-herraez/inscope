@@ -6,6 +6,7 @@ App.register({
   icon: ICONS.flappy,
   colors: ['#36c2ff', '#2a6cf0'],
   tiers: [3, 10, 20],   // obstáculos: muy mal < 3 ≤ regular < 10 ≤ casi bien < 20 ≤ bien
+  howto: { big: 'Toca para volar', lines: ['Esquiva probetas, pipetas y matraces', 'Si chocas con el cristal o con la mesa, pierdes'] },
 
   start(api) {
     const W = 360, H = 640, GROUND = 86, GY = H - GROUND;

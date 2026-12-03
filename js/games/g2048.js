@@ -5,6 +5,7 @@ App.register({
   icon: ICONS.g2048,
   colors: ['#ffb84d', '#ff6a3d'],
   tiers: [1000, 3000, 7000],   // puntos: muy mal < 1000 ≤ regular < 3000 ≤ casi bien < 7000 ≤ bien
+  howto: { big: 'Desliza para mover las fichas', lines: ['Une las que tengan el mismo número', 'Intenta llegar a 2048'] },
 
   start(api) {
     const N = 4, SLIDE_MS = 110;

@@ -248,3 +248,21 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .bq-bar { display: flex; align-items: center; gap: 12px; max-width: 420px; width: 100%; margin: 0 auto; }
 .bq-info { flex: 1; color: var(--muted); font-size: 14px; }
 .bq-bar .btn { flex: 0 0 auto; padding: 12px 22px; }
+
+/* ---------- INSTRUCCIONES AL ABRIR UN JUEGO ---------- */
+.howto {
+  position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 28px;
+  background: rgba(22, 10, 46, .8); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+  color: #fff; text-align: center; cursor: pointer; animation: fadeIn .22s ease-out;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.howto-box { max-width: 420px; }
+.howto-icon { width: 86px; height: 86px; margin: 0 auto 12px; }
+.howto-icon:empty { display: none; }
+.howto-icon svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.howto-name { display: inline-block; padding: 4px 16px; border-radius: 999px; background: rgba(255,255,255,.18); font-size: 15px; margin-bottom: 18px; }
+.howto-big { margin: 0 0 20px; font-size: clamp(32px, 9.4vw, 46px); line-height: 1.1; }
+.howto-line { margin: 9px 0; font-size: clamp(17px, 4.9vw, 21px); line-height: 1.3; opacity: .92; }
+.howto-go { margin: 40px 0 0; font-size: 20px; color: #ffd24d; animation: howtoPulse 1.3s ease-in-out infinite; }
+@keyframes howtoPulse { 0%, 100% { opacity: .55; transform: scale(.98); } 50% { opacity: 1; transform: scale(1.03); } }
+#game.howto-open #backBtn { position: relative; z-index: 45; }

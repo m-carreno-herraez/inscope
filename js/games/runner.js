@@ -518,6 +518,7 @@
     art: drawCardArt,
     colors: ['#9b2cff', '#ff5e8a'],
     tiers: [150, 500, 1100],   // metros
+    howto: { big: 'Toca rápido para correr', lines: ['Desliza ↑ para saltar y ↓ para agacharte', '¡Que no te pillen!'] },
 
     start(api) {
       const W = 380;
@@ -542,16 +543,16 @@
       let t = 0, phase = 0, cPhase = 0;
       const T = { h: 0, vy: 0, slide: 0, stun: 0, inv: 0 };
       let obs = [], nextObs = 750, shake = 0, endAt = 0;
-      let banner = { text: '', t: 0 };
+      let banner = { a: '', b: '', t: 0 };
       let theme = 0, themeFrom = 0, themeT = 1;
       let prevChaser = null, flash = 0;
-      const showBanner = (text) => { banner = { text, t: 2.2 }; };
-      showBanner(`Nivel 1 · ${LEVELS[0].name}`);
+      const showBanner = (n) => { banner = { a: `Nivel ${n + 1}`, b: LEVELS[n].name, t: 2.4 }; };
+      showBanner(0);
 
       const hint = document.createElement('div');
       hint.className = 'hint';
-      hint.style.cssText = 'white-space:normal;width:78%;line-height:1.3;top:40%';
-      hint.innerHTML = '¡Toca rápido para correr!<br><span style="font-size:14px;opacity:.85">Desliza ↑ para saltar · ↓ para agacharte</span>';
+      hint.style.cssText = 'background:none;padding:0;font-size:28px;top:62%;color:#fff;text-shadow:0 2px 0 rgba(40,20,70,.9),0 0 10px rgba(40,20,70,.7);';
+      hint.textContent = '¡Toca para correr!';
       api.stage.appendChild(hint);
 
       // ---- entrada ----
@@ -615,7 +616,7 @@
         if (lvl >= LEVELS.length) { state = 'won'; endAt = t + 2.4; return; }
         lvlStart = dist; gap = Math.max(gap, GAP_MAX * 0.8); enterT = 0;
         themeFrom = theme; theme = LEVELS[lvl].theme; themeT = 0;
-        showBanner(`Nivel ${lvl + 1} · ${LEVELS[lvl].name}`);
+        showBanner(lvl);
       };
 
       const finish = (won) => {
@@ -722,17 +723,24 @@
         const lab = `Nivel ${Math.min(lvl + 1, LEVELS.length)}/${LEVELS.length} · ${THEMES[theme].name}`;
         ctx.strokeText(lab, W / 2, 40); ctx.fillText(lab, W / 2, 40);
         // aviso de nivel
-        if (banner.t > 0) {
-          const a = Math.min(1, banner.t * 2, (2.2 - banner.t) * 4);
-          ctx.globalAlpha = a; ctx.fillStyle = 'rgba(30,15,60,.78)'; Util.roundRect(ctx, W / 2 - 130, 62, 260, 40, 20); ctx.fill();
-          ctx.fillStyle = '#fff'; ctx.font = `19px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(banner.text, W / 2, 83); ctx.globalAlpha = 1;
+        if (banner.t > 0) {                                  // nivel: texto grande en el centro, sin burbuja
+          const el = 2.4 - banner.t;
+          const a = Math.min(1, el * 4, banner.t * 2.5), k = 0.88 + 0.12 * Math.min(1, el * 4);
+          ctx.save(); ctx.globalAlpha = a; ctx.translate(W / 2, H * 0.4); ctx.scale(k, k);
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+          ctx.strokeStyle = 'rgba(40,20,70,.9)'; ctx.fillStyle = '#fff';
+          ctx.font = `24px ${FONT}`; ctx.lineWidth = 6; ctx.strokeText(banner.a, 0, -34); ctx.fillText(banner.a, 0, -34);
+          ctx.font = `50px ${FONT}`; ctx.lineWidth = 9; ctx.strokeText(banner.b, 0, 8); ctx.fillText(banner.b, 0, 8);
+          ctx.restore();
         }
         if (flash > 0) { ctx.fillStyle = `rgba(255,255,255,${flash * 2})`; ctx.fillRect(0, 0, W, H); }
         // frase al ser pillada
         if (speaking) bubble(ctx, cur.name === 'Mercedes Oblanca' ? 'Mercedes' : cur.name, cur.say, cx, GY - 104 * S, W);
         if (state === 'won' || state === 'won-done') {
-          ctx.fillStyle = 'rgba(30,15,60,.78)'; Util.roundRect(ctx, W / 2 - 140, H * 0.3, 280, 50, 25); ctx.fill();
-          ctx.fillStyle = '#fff'; ctx.font = `22px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('¡Has escapado de todos!', W / 2, H * 0.3 + 26);
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+          ctx.font = `36px ${FONT}`; ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(40,20,70,.9)'; ctx.fillStyle = '#fff';
+          ctx.strokeText('¡Has escapado', W / 2, H * 0.36); ctx.fillText('¡Has escapado', W / 2, H * 0.36);
+          ctx.strokeText('de todos!', W / 2, H * 0.36 + 44); ctx.fillText('de todos!', W / 2, H * 0.36 + 44);
         }
         ctx.restore();
       };

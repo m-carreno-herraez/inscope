@@ -5,6 +5,7 @@ App.register({
   icon: ICONS.tetris,
   colors: ['#b06bff', '#6a2fe0'],
   tiers: [300, 1500, 4000],   // puntos: muy mal < 300 ≤ regular < 1500 ≤ casi bien < 4000 ≤ bien
+  howto: { big: 'Completa líneas', lines: ['◀ ▶ mueven la pieza y ⟳ la gira', '▼ la baja y ⤓ la deja caer', 'Si las piezas llegan arriba, pierdes'] },
 
   start(api) {
     const COLS = 10, ROWS = 20;

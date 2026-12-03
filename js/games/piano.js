@@ -5,6 +5,7 @@ App.register({
   icon: ICONS.piano,
   colors: ['#4b4f6b', '#1d1f2e'],
   tiers: [15, 40, 70],   // teclas: muy mal < 15 ≤ regular < 40 ≤ casi bien < 70 ≤ bien
+  howto: { big: 'Toca las fichas negras', lines: ['De abajo hacia arriba, sin dejar escapar ninguna', 'Si tocas una blanca o se te escapa una negra, pierdes'] },
 
   start(api) {
     const { cv, ctx, W, H, toLocal } = Util.canvas(api.stage);
