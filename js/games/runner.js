@@ -211,8 +211,9 @@
     if (ch.len) { c.fillStyle = ch.hair; c.beginPath(); c.ellipse(hx - 6.4, hy + 1.5, 6.6, 11.4, 0, 0, TAU); c.fill(); }   // cubre la nuca y la oreja
     if (ch.hs === 'curly') {
       c.fillStyle = ch.hair;
-      for (let i = 0; i < 9; i++) { const ang = Math.PI * 0.95 + (i * Math.PI * 1.12) / 8; circle(c, hx + Math.cos(ang) * 11.6, hy + Math.sin(ang) * 11.6, 4.7 + (i % 2) * 0.8); }
-      hairCap(c, hx, hy, ch.hair, 11.5, 0.62);
+      // rizos de la nuca a la frente, sin bajar por la cara (que mira a la derecha)
+      for (let i = 0; i < 9; i++) { const ang = Math.PI * 0.8 + (i * Math.PI * 0.94) / 8; circle(c, hx + Math.cos(ang) * 11.6, hy + Math.sin(ang) * 11.6, 4.7 + (i % 2) * 0.8); }
+      hairCap(c, hx, hy, ch.hair, 11.5, 0.95);   // flequillo alto: deja ver ojo y ceja
     } else if (ch.hs === 'short') {
       hairCap(c, hx, hy, ch.hair, 11.5, 0.55);
     } else if (ch.hs === 'bun') {
