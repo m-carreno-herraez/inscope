@@ -1,5 +1,6 @@
-/* Bloq — arrastra bloques en horizontal o vertical y junta los del mismo color.
-   Empiezas con 20 puntos. Cada movimiento cuesta 1 punto (da igual cuántas casillas).
+/* Bloq — arrastra bloques en línea recta o en L (un giro) y junta los del mismo color.
+   El tablero siempre tiene 12 casillas libres.
+   Empiezas con 20 puntos. Cada movimiento cuesta 1 punto (da igual cuántas casillas, también en L).
    Al unir bloques del mismo color ganas puntos según el tamaño final del bloque:
    2 casillas → 1, 3 → 2, 4 → 8, 5 → 32, 6 → 128… (x4 a partir de 3).
    Tablero aleatorio en cada partida. "Terminar" cierra la partida. */
@@ -9,10 +10,10 @@ App.register({
   icon: ICONS.bloq,
   colors: ['#ef6a5a', '#b31b1e'],
   tiers: [20, 30, 60],   // puntos: muy mal < 20 ≤ regular < 30 ≤ casi bien < 60 ≤ bien
-  howto: { big: 'Arrastra los bloques', lines: ['Júntalos con otro del mismo color', 'Cada movimiento cuesta 1 punto', 'Empiezas con 20 · «Terminar» cierra la partida'] },
+  howto: { big: 'Arrastra los bloques', lines: ['Júntalos con otro del mismo color', 'Puedes moverlos en línea recta o en L', 'Cada movimiento cuesta 1 punto', 'Empiezas con 20 · «Terminar» cierra la partida'] },
 
   start(api) {
-    const COLS = 6, ROWS = 8, START_POINTS = 20;
+    const COLS = 6, ROWS = 8, START_POINTS = 20, EMPTY = 12;
     const PALETTE = ['#b31b1e', '#2e365c', '#ef97a6', '#e85a2b', '#e3caa5'];
     const BG = '#fdf3ea', LINE = '#7d6a5e';
 
@@ -47,53 +48,83 @@ App.register({
     const inside = (r, c) => r >= 0 && r < ROWS && c >= 0 && c < COLS;
     const neighbors = (r, c) => [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([a, b]) => inside(a, b));
 
+    // Siempre EMPTY casillas libres (las demás llenas); se repite si el coloreado se atasca.
     function generate() {
+      for (let tries = 0; tries < 500; tries++) if (tryGenerate()) return;
+    }
+    function tryGenerate() {
       grid = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
       groups = new Map();
+      nextId = 1;
       const cells = [];
       for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) cells.push([r, c]);
-      for (const [r, c] of Util.shuffle(cells)) {
-        if (grid[r][c] !== null || Math.random() > 0.78) continue;
+      const order = Util.shuffle(cells);
+      const free = new Set(order.slice(0, EMPTY).map(([r, c]) => r + ',' + c));
+      const taken = new Set();
+      const shapes = [];
+      for (const [r, c] of order.slice(EMPTY)) {
+        if (taken.has(r + ',' + c)) continue;
         // forma: casilla suelta o barra de 2 (horizontal / vertical)
         let shape = [[r, c]];
         const roll = Math.random();
-        const tryBar = (dr, dc) => inside(r + dr, c + dc) && grid[r + dr][c + dc] === null ? [[r, c], [r + dr, c + dc]] : null;
+        const tryBar = (dr, dc) => {
+          const a = r + dr, b = c + dc, k = a + ',' + b;
+          return inside(a, b) && !free.has(k) && !taken.has(k) ? [[r, c], [a, b]] : null;
+        };
         if (roll < 0.09) shape = tryBar(0, 1) || shape;
         else if (roll < 0.18) shape = tryBar(1, 0) || shape;
-        // color que no toque a otro bloque del mismo color
+        shape.forEach(([a, b]) => taken.add(a + ',' + b));
+        shapes.push(shape);
+      }
+      // color que no toque a otro bloque del mismo color
+      for (const shape of Util.shuffle(shapes)) {
         const own = new Set(shape.map(([a, b]) => a + ',' + b));
         const banned = new Set();
         for (const [a, b] of shape)
           for (const [x, y] of neighbors(a, b))
             if (!own.has(x + ',' + y) && grid[x][y] !== null) banned.add(groups.get(grid[x][y]).color);
         const options = PALETTE.filter((col) => !banned.has(col));
-        if (!options.length) continue;
+        if (!options.length) return false;
         const id = nextId++;
         groups.set(id, { color: options[Math.floor(Math.random() * options.length)], cells: shape });
         for (const [a, b] of shape) grid[a][b] = id;
       }
+      return true;
     }
 
     // ----- Arrastre -----
-    let drag = null;   // { id, sx, sy, axis, off, min, max }
-    let snap = null;   // animación al soltar: { id, axis, from, to, t }
+    // Un movimiento es un tramo recto o una L (dos tramos con un giro), sin atravesar nada.
+    // drag: { id, sx, sy, a1, o1, r1, a2, k1, o2, r2 }  (a = eje 'h'/'v', o = desplazamiento, r = [min,max])
+    let drag = null;
+    let snap = null;   // animación al soltar: { id, from:[dr,dc], to:[dr,dc], t }
     let pulse = null;  // { id, t } destello al unir
 
-    const canShift = (id, axis, k) => {
+    const vec = (axis, k) => (axis === 'v' ? [k, 0] : [0, k]);
+    const other = (axis) => (axis === 'h' ? 'v' : 'h');
+    const fits = (id, dr, dc) => {
       for (const [r, c] of groups.get(id).cells) {
-        const nr = axis === 'v' ? r + k : r, nc = axis === 'h' ? c + k : c;
+        const nr = r + dr, nc = c + dc;
         if (!inside(nr, nc)) return false;
         const o = grid[nr][nc];
         if (o !== null && o !== id) return false;
       }
       return true;
     };
-    // Hasta dónde puede llegar el bloque sin atravesar nada (en casillas)
-    const range = (id, axis) => {
+    // Hasta dónde puede llegar el bloque por un eje, partiendo de base [dr,dc]
+    const range = (id, axis, base = [0, 0]) => {
+      const ok = (k) => { const [a, b] = vec(axis, k); return fits(id, base[0] + a, base[1] + b); };
       let min = 0, max = 0;
-      while (canShift(id, axis, max + 1)) max++;
-      while (canShift(id, axis, min - 1)) min--;
+      while (ok(max + 1)) max++;
+      while (ok(min - 1)) min--;
       return [min, max];
+    };
+    const clamp = (v, [lo, hi]) => Math.max(lo, Math.min(hi, v));
+    // Desplazamiento actual del bloque arrastrado, en casillas [dr, dc]
+    const dragOffset = (d) => {
+      if (!d.a1) return [0, 0];
+      if (!d.a2) return vec(d.a1, d.o1);
+      const [a, b] = vec(d.a1, d.k1), [x, y] = vec(d.a2, d.o2);
+      return [a + x, b + y];
     };
 
     const local = (e) => {
@@ -109,40 +140,56 @@ App.register({
       if (!inside(r, c) || grid[r][c] === null) return;
       if (points <= 0) return;
       cv.setPointerCapture(e.pointerId);
-      drag = { id: grid[r][c], sx: p.x, sy: p.y, axis: null, off: 0, min: 0, max: 0 };
+      drag = { id: grid[r][c], sx: p.x, sy: p.y, a1: null, o1: 0, r1: [0, 0], a2: null, k1: 0, o2: 0, r2: [0, 0] };
     };
 
     const onMove = (e) => {
       if (!drag) return;
+      const d = drag;
       const p = local(e);
-      const dx = (p.x - drag.sx) / S, dy = (p.y - drag.sy) / S;
-      // El eje se decide por la dirección dominante; si vuelves cerca del origen puedes cambiarlo.
-      const want = Math.abs(dx) >= Math.abs(dy) ? 'h' : 'v';
-      if (!drag.axis && Math.max(Math.abs(dx), Math.abs(dy)) > 0.12) setAxis(want);
-      else if (drag.axis && drag.axis !== want && Math.abs(drag.off) < 0.3 && Math.max(Math.abs(dx), Math.abs(dy)) > 0.12) setAxis(want);
-      if (!drag.axis) return;
-      const raw = drag.axis === 'h' ? dx : dy;
-      drag.off = Math.max(drag.min, Math.min(drag.max, raw));
-    };
-    const setAxis = (axis) => {
-      drag.axis = axis;
-      [drag.min, drag.max] = range(drag.id, axis);
+      const dx = (p.x - d.sx) / S, dy = (p.y - d.sy) / S;
+      // Primer tramo: el eje lo decide la dirección dominante del dedo
+      if (!d.a1) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 0.12) return;
+        d.a1 = Math.abs(dx) >= Math.abs(dy) ? 'h' : 'v';
+        d.r1 = range(d.id, d.a1);
+      }
+      const along = d.a1 === 'h' ? dx : dy, across = d.a1 === 'h' ? dy : dx;
+      if (!d.a2) {
+        d.o1 = clamp(along, d.r1);
+        // Giro: si el dedo se aparta hacia el lado, el bloque encaja en la casilla y sigue por el otro eje
+        if (Math.abs(across) > 0.35) {
+          const k1 = clamp(Math.round(d.o1), d.r1);
+          const r2 = range(d.id, other(d.a1), vec(d.a1, k1));
+          if ((across > 0 && r2[1] > 0) || (across < 0 && r2[0] < 0)) {
+            d.a2 = other(d.a1); d.k1 = k1; d.r2 = r2;
+          }
+        }
+      }
+      if (d.a2) {
+        d.o2 = clamp(across, d.r2);
+        // Si vuelves a la línea del primer tramo, puedes seguir deslizando por él
+        if (Math.abs(across) < 0.2 && Math.abs(along - d.k1) > 0.4) { d.a2 = null; d.o2 = 0; d.o1 = clamp(along, d.r1); }
+      }
     };
 
     const onUp = () => {
       if (!drag) return;
       const d = drag;
       drag = null;
-      if (!d.axis) return;
-      const k = Math.max(d.min, Math.min(d.max, Math.round(d.off)));
-      snap = { id: d.id, axis: d.axis, from: d.off, to: k, t: 0 };
+      if (!d.a1) return;
+      const from = dragOffset(d);
+      const to = d.a2
+        ? (([a, b], [x, y]) => [a + x, b + y])(vec(d.a1, d.k1), vec(d.a2, clamp(Math.round(d.o2), d.r2)))
+        : vec(d.a1, clamp(Math.round(d.o1), d.r1));
+      snap = { id: d.id, from, to, t: 0 };
     };
 
-    const commitMove = (id, axis, k) => {
-      if (k === 0) return;
+    const commitMove = (id, dr, dc) => {
+      if (!dr && !dc) return;
       const g = groups.get(id);
       for (const [r, c] of g.cells) grid[r][c] = null;
-      g.cells = g.cells.map(([r, c]) => (axis === 'v' ? [r + k, c] : [r, c + k]));
+      g.cells = g.cells.map(([r, c]) => [r + dr, c + dc]);
       for (const [r, c] of g.cells) grid[r][c] = id;
       points -= 1;
       moves++;
@@ -228,12 +275,12 @@ App.register({
         snap.t += dt / 0.09;
         if (snap.t >= 1) {
           const s = snap; snap = null;
-          commitMove(s.id, s.axis, s.to);
+          commitMove(s.id, s.to[0], s.to[1]);
         }
       }
       if (pulse) { pulse.t += dt / 0.25; if (pulse.t >= 1) pulse = null; }
 
-      const moving = drag && drag.axis ? drag : null;
+      const moving = drag && drag.a1 ? drag : null;
       for (const [id, g] of groups) {
         if ((moving && moving.id === id) || (snap && snap.id === id)) continue;
         drawGroup(g, 0, 0, pulse && pulse.id === id ? 1 + Math.sin(pulse.t * Math.PI) * 0.06 : 1);
@@ -241,11 +288,15 @@ App.register({
       // bloque en movimiento, encima del resto
       const act = moving || snap;
       if (act) {
-        const off = snap ? snap.from + (snap.to - snap.from) * Math.min(1, snap.t) : moving.off;
+        let off;
+        if (snap) {
+          const t = Math.min(1, snap.t);
+          off = [0, 1].map((k) => snap.from[k] + (snap.to[k] - snap.from[k]) * t);
+        } else off = dragOffset(moving);
         const g = groups.get(act.id);
         ctx.save();
         ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3;
-        drawGroup(g, act.axis === 'h' ? off * S : 0, act.axis === 'v' ? off * S : 0, 1);
+        drawGroup(g, off[1] * S, off[0] * S, 1);
         ctx.restore();
       }
 

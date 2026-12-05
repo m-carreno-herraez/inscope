@@ -10,7 +10,7 @@ Sin usuarios ni progreso guardado: entras, eliges un juego y juegas.
 | Teretris | Piezas de 4 cuadrados que caen; completa líneas                     |
 | 2048    | Desliza y une números iguales                                       |
 | Pasapalabra | 6 preguntas por partida (una por categoría), banco de 200           |
-| Bloq    | Arrastra bloques y junta colores. Empiezas con 20 puntos, mover cuesta 1 y unir suma según el tamaño (2→1, 3→2, 4→8, 5→32, 6→128…). Tablero aleatorio en cada partida |
+| Bloq    | Arrastra bloques en línea recta o en L y junta colores. El tablero siempre tiene 12 casillas libres. Empiezas con 20 puntos, mover cuesta 1 y unir suma según el tamaño (2→1, 3→2, 4→8, 5→32, 6→128…). Tablero aleatorio en cada partida |
 | Corre, Tere | Teresa huye de siete perseguidores (uno por nivel). Toca para correr, desliza ↑ para saltar cajas, maletas o cubos y ↓ para agacharte bajo lámparas, plantas colgantes, camisas o ventiladores; si te pillan, cada uno dice su frase |
 
 ### LinkeDin
