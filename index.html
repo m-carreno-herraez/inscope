@@ -51,7 +51,7 @@
       <h2 id="gameTitle"></h2>
       <div class="scorebox">
         <span id="score">0</span>
-        <small>puntos</small>
+        <small id="scoreLabel">puntos</small>
       </div>
     </div>
     <div id="stage"></div>
@@ -79,10 +79,36 @@
     </div>
   </section>
 
+  <!-- VENTANA DE UNA CARPETA DE JUEGOS -->
+  <div id="folder" class="overlay folder hidden">
+    <div class="folder-pop" role="dialog" aria-modal="true" aria-labelledby="folderTitle">
+      <div class="folder-head">
+        <div>
+          <h3 id="folderTitle"></h3>
+          <small>Elige un juego</small>
+        </div>
+        <button id="folderClose" class="icon-btn" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div id="folderGrid" class="folder-grid"></div>
+    </div>
+  </div>
+
   <script src="js/main.js"></script>
   <script src="js/icons.js"></script>
   <script src="js/games/piano.js"></script>
-  <script src="js/games/flappy.js"></script>
+  <!-- Flappy Lab (js/games/flappy.js) se conserva en el proyecto pero ya no se carga -->
+  <script src="js/logic/core.js"></script>
+  <script src="js/logic/coronas.engine.js"></script>
+  <script src="js/logic/hilo.engine.js"></script>
+  <script src="js/logic/parcelas.engine.js"></script>
+  <script src="js/logic/solyluna.engine.js"></script>
+  <script src="js/logic/kit.js"></script>
+  <script src="js/logic/coronas.ui.js"></script>
+  <script src="js/logic/hilo.ui.js"></script>
+  <script src="js/logic/parcelas.ui.js"></script>
+  <script src="js/logic/solyluna.ui.js"></script>
   <script src="js/games/tetris.js"></script>
   <script src="js/games/g2048.js"></script>
   <script src="js/data/questions.js"></script>

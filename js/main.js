@@ -27,6 +27,9 @@
       }, true);
       menu.querySelectorAll('.plus-item').forEach((it) => it.addEventListener('click', () => setMenu(false)));
       $('medBtn').onclick = () => this.open(App.meditation);
+      // Ventana de una carpeta de juegos: se cierra con la X o tocando fuera
+      $('folder').onclick = (e) => { if (e.target === $('folder')) this.closeFolder(); };
+      $('folderClose').onclick = () => this.closeFolder();
       // Evita el zoom por doble toque y el menú contextual en iOS/Android.
       document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
       document.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -37,6 +40,7 @@
       const grid = $('grid');
       grid.innerHTML = '';
       for (const g of this.games) {
+        if (g.group) continue;   // los juegos de una carpeta se abren desde su ventana
         const b = document.createElement('button');
         b.className = 'game-card' + (g.soon ? ' soon' : '') + (g.wide ? ' wide' : '');
         b.style.setProperty('--c1', g.colors[0]);
@@ -45,17 +49,37 @@
           (g.icon ? `<div class="emoji">${g.icon}</div>` : '') +
           `<div><div class="name">${g.name}</div>${g.desc ? `<div class="desc">${g.desc}</div>` : ""}</div>` +
           (g.soon ? '<span class="tag">Pronto</span>' : '');
-        b.onclick = () => this.open(g);
+        b.onclick = () => (g.folder ? this.openFolder(g) : this.open(g));
         grid.appendChild(b);
         if (g.art) { const box = document.createElement('div'); box.className = 'card-art'; b.appendChild(box); g.art(box); }
       }
     },
+
+    /* Ventana emergente con los juegos de una carpeta */
+    openFolder(folder) {
+      const list = $('folderGrid');
+      $('folderTitle').textContent = folder.name;
+      list.innerHTML = '';
+      for (const g of this.games.filter((x) => x.group === folder.id)) {
+        const b = document.createElement('button');
+        b.className = 'game-card mini';
+        b.style.setProperty('--c1', g.colors[0]);
+        b.style.setProperty('--c2', g.colors[1]);
+        b.innerHTML = (g.icon ? `<div class="emoji">${g.icon}</div>` : '') + `<div class="name">${g.name}</div>`;
+        b.onclick = () => { this.closeFolder(); this.open(g); };
+        list.appendChild(b);
+      }
+      $('folder').classList.remove('hidden');
+    },
+
+    closeFolder() { $('folder').classList.add('hidden'); },
 
     open(def) {
       $('home').classList.add('hidden');
       $('game').classList.remove('hidden');
       $('gameTitle').textContent = def.name;
       $('game').classList.toggle('no-score', !!def.noScore);
+      $('scoreLabel').textContent = def.scoreLabel || 'puntos';
       $('game').dataset.screen = def.id;
       history.pushState({ game: def.id }, '');
       this.launch(def);
@@ -76,6 +100,8 @@
           ended = true;
           this.showEnd(score, text || '', title);
         },
+        // Vuelve a mostrar las instrucciones en mitad de la partida; al tocar, sigue
+        howto: (onClose) => this.showHowto(def, onClose || (() => {}), 'Toca la pantalla para seguir'),
       };
       // Espera a que el layout esté listo para que el juego mida bien el escenario.
       const session = { def, instance: {} };
@@ -87,12 +113,13 @@
       if (def.howto && !skipIntro) this.showHowto(def, begin); else begin();
     },
 
-    showHowto(def, begin) {
+    showHowto(def, begin, goText) {
       const h = $('howto');
       h.querySelector('.howto-icon').innerHTML = def.icon || '';
       h.querySelector('.howto-name').textContent = def.name;
       h.querySelector('.howto-big').textContent = def.howto.big;
       const box = h.querySelector('.howto-lines'); box.innerHTML = '';
+      h.querySelector('.howto-go').textContent = goText || 'Toca la pantalla para empezar';
       (def.howto.lines || []).forEach((t) => { const p = document.createElement('p'); p.className = 'howto-line'; p.textContent = t; box.appendChild(p); });
       h.classList.remove('hidden'); $('game').classList.add('howto-open');
       this.howtoGo = () => { this.hideHowto(); begin(); };
@@ -112,12 +139,16 @@
     },
 
     goHome(fromPop) {
+      const def = this.current && this.current.def;
       this.stop();
       $('stage').innerHTML = '';
       $('overlay').classList.add('hidden');
       $('game').classList.add('hidden');
       $('home').classList.remove('hidden');
       if (!fromPop && history.state && history.state.game) history.back();
+      // Si el juego venía de una carpeta, se vuelve a su ventana para elegir otro
+      const folder = def && def.group && this.games.find((g) => g.id === def.group);
+      if (folder) this.openFolder(folder);
     },
 
     setScore(n) { $('score').textContent = n; },

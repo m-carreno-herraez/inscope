@@ -88,5 +88,47 @@
   blocks += `<rect x="76.2" y="-2" width="30" height="104" fill="#2e365c"/>`;
   const bloq = svg(clip('ic-bloq') + `<g clip-path="url(#ic-bloq)">${blocks}</g>`);
 
-  window.ICONS = { piano, flappy, tetris, g2048, trivia, bloq };
+  // Lógica (carpeta): ">" blanco con un tablerito de 2x2 en la punta
+  const logica = svg(
+    `<path d="${D}" fill="#fff"/>
+     <rect x="61" y="40" width="11" height="11" rx="2" fill="#ffc24d"/>
+     <rect x="74" y="40" width="11" height="11" rx="2" fill="#3d5bd9"/>
+     <rect x="61" y="53" width="11" height="11" rx="2" fill="#5cc8e6"/>
+     <rect x="74" y="53" width="11" height="11" rx="2" fill="#ef5a2a"/>`
+  );
+
+  // Coronas: ">" blanco con una corona en el hueco
+  const coronas = svg(
+    `<path d="${D}" fill="#fff"/>
+     <g transform="translate(18 51) scale(1.1)" fill="#fff">
+       <path d="M-11 6 L-13 -7 L-5.5 -0.5 L0 -10 L5.5 -0.5 L13 -7 L11 6 Z"/>
+       <rect x="-11" y="8" width="22" height="3.2" rx="1.4"/>
+     </g>`
+  );
+
+  // Hilo: ">" blanco recorrido por un hilo de punta a punta
+  const hilo = svg(
+    `<path d="${D}" fill="#fff"/>
+     <polyline points="7,16 80,47 80,57 7,84" fill="none" stroke="#ef5a2a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+     <circle cx="7" cy="16" r="6.5" fill="#2a2133"/>
+     <circle cx="7" cy="84" r="6.5" fill="#2a2133"/>`
+  );
+
+  // Parcelas: el ">" partido en tres piezas
+  const parcelas = svg(
+    `<path d="M-2 0 L48 20.95 L48 48.95 L-2 28.7 Z" fill="#fff"/>
+     <path d="M-2 72.1 L48 53.8 L48 81.6 L-2 100 Z" fill="#c9f5e3"/>
+     <path d="M52 22.6 L100 41.9 L100 63.2 L52 80.3 L52 53.1 L58.3 51.5 L52 49.8 Z" fill="#fff"/>
+ <text x="77" y="60" text-anchor="middle" font-size="22" fill="#13936b" font-family="'Peace Sans', sans-serif">4</text>`
+  );
+
+  // Sol y Luna: un sol en el hueco y una luna en la punta del ">"
+  const solyluna = svg(
+    `<path d="${D}" fill="#fff"/>
+     <circle cx="18" cy="50" r="9" fill="#ffd23f"/>
+     <circle cx="76" cy="52" r="9.5" fill="#5b4fd6"/>
+     <circle cx="80.5" cy="48" r="8" fill="#fff"/>`
+  );
+
+  window.ICONS = { piano, flappy, tetris, g2048, trivia, bloq, logica, coronas, hilo, parcelas, solyluna };
 })();
