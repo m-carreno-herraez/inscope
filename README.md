@@ -6,27 +6,26 @@ Sin usuarios ni progreso guardado: entras, eliges un juego y juegas.
 | Juego   | Qué es                                                            |
 |---------|-------------------------------------------------------------------|
 | Piano Teretiles | Toca las fichas negras de abajo a arriba sin dejar escapar ninguna |
-| Lógica  | Carpeta con cuatro juegos de lógica (ver abajo)                     |
+| LinkeDin | Ventana con enlaces a Queens, Zip, Patches y Tango en linkedin.com  |
 | Teretris | Piezas de 4 cuadrados que caen; completa líneas                     |
 | 2048    | Desliza y une números iguales                                       |
 | Pasapalabra | 6 preguntas por partida (una por categoría), banco de 200           |
 | Bloq    | Arrastra bloques y junta colores. Empiezas con 20 puntos, mover cuesta 1 y unir suma según el tamaño (2→1, 3→2, 4→8, 5→32, 6→128…). Tablero aleatorio en cada partida |
 | Corre, Tere | Teresa huye de siete perseguidores (uno por nivel). Toca para correr, desliza ↑ para saltar cajas, maletas o cubos y ↓ para agacharte bajo lámparas, plantas colgantes, camisas o ventiladores; si te pillan, cada uno dice su frase |
 
-### Lógica
+### LinkeDin
 
-La tarjeta **Lógica** abre una ventana con cuatro puzles. Cada uno tiene tres dificultades (Fácil, Medio, Difícil),
-cronómetro, progreso, Reiniciar, Deshacer, Pista, Nuevo y Reglas. Todos los tableros se generan al momento y se
-comprueba que tienen **una única solución**; las pistas salen siempre de esa solución.
+La tarjeta **LinkeDin** abre una ventana con enlaces a los juegos de LinkedIn (Queens, Zip, Patches y Tango);
+cada uno se abre en una pestaña nueva o en la app de LinkedIn (`js/linkedin.js`).
 
-| Juego      | Qué es                                                                                       |
-|------------|----------------------------------------------------------------------------------------------|
-| Coronas    | Una corona por fila, columna y región de color, sin que se toquen (7×7, 8×8, 9×9)            |
-| Hilo       | Un solo camino que une los números en orden y pasa por todas las casillas (5×5, 6×6, 7×7)    |
-| Parcelas   | Reparte el tablero en piezas, cada una con una pista de tamaño y/o forma (6×6, 7×7, 8×8)     |
-| Sol y Luna | Mismos soles que lunas por fila y columna, sin tres iguales seguidos, con signos = y × (6×6, 8×8) |
+Fuera de la app, pero conservados en el proyecto (no se cargan):
+- `js/games/flappy.js`: Flappy Lab.
+- `js/logic/`: cuatro puzles propios (Coronas, Hilo, Parcelas y Sol y Luna) con generador de tableros de
+  solución única, pistas y tres dificultades. Para volver a activarlos, añade sus `<script>` a `index.html`
+  (core, `*.engine.js`, `kit.js` y `*.ui.js`).
 
-Flappy Lab (`js/games/flappy.js`) sigue en el proyecto, pero ya no se carga en la app.
+Los archivos se cargan con `?v=fecha` en `index.html`; cámbialo al publicar cambios para que el navegador
+no use copias antiguas.
 
 Junto al título, el botón (+) despliega dos accesos: **Zara** (abre zara.com España) y **Meditación** (respiración guiada:
 inspira 4 s, mantén 4 s, suelta 6 s).

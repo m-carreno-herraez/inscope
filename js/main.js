@@ -61,12 +61,16 @@
       $('folderTitle').textContent = folder.name;
       list.innerHTML = '';
       for (const g of this.games.filter((x) => x.group === folder.id)) {
-        const b = document.createElement('button');
+        // Con href, la tarjeta es un enlace externo (se abre en otra pestaña o en la app)
+        const b = document.createElement(g.href ? 'a' : 'button');
         b.className = 'game-card mini';
         b.style.setProperty('--c1', g.colors[0]);
         b.style.setProperty('--c2', g.colors[1]);
         b.innerHTML = (g.icon ? `<div class="emoji">${g.icon}</div>` : '') + `<div class="name">${g.name}</div>`;
-        b.onclick = () => { this.closeFolder(); this.open(g); };
+        if (g.href) {
+          b.href = g.href; b.target = '_blank'; b.rel = 'noopener';
+          b.onclick = () => this.closeFolder();
+        } else b.onclick = () => { this.closeFolder(); this.open(g); };
         list.appendChild(b);
       }
       $('folder').classList.remove('hidden');
