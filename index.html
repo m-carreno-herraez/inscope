@@ -10,8 +10,8 @@
   <title>PlayVantage</title>
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="fonts/peace-sans.css?v=20261205c">
-  <link rel="stylesheet" href="css/style.css?v=20261205c">
+  <link rel="stylesheet" href="fonts/peace-sans.css?v=20261205d">
+  <link rel="stylesheet" href="css/style.css?v=20261217a">
 </head>
 <body>
   <!-- MENÚ PRINCIPAL -->
@@ -95,18 +95,42 @@
     </div>
   </div>
 
-  <script src="js/main.js?v=20261205c"></script>
-  <script src="js/icons.js?v=20261205c"></script>
-  <script src="js/games/piano.js?v=20261205c"></script>
+  <!-- MENSAJE DE BIENVENIDA (solo el 17/12/2026, o con ?hola en la URL) -->
+  <div id="welcome" class="overlay welcome hidden">
+    <div class="welcome-pop" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+      <img class="welcome-logo" src="assets/logo.png" alt="PlayVantage">
+      <h3 id="welcomeTitle">¡Hola Teresa!</h3>
+      <p>Puesto que ahora eres consultant y estás tan ocupada, considero que te vendría bien algo para relajarte de vez en cuando. Por eso te traigo una selección de minijuegos personalizados... y más cositas (pulsa en <span class="welcome-plus">+</span>) para que desconectes un rato.</p>
+      <p class="welcome-big">¡Bienvenida a LabVantage!</p>
+      <p class="welcome-sign">MarIA</p>
+      <button id="welcomeBtn" class="btn primary">¡Vamos!</button>
+    </div>
+  </div>
+
+  <script src="js/main.js?v=20261205d"></script>
+  <script src="js/icons.js?v=20261205d"></script>
+  <script src="js/games/piano.js?v=20261205d"></script>
   <!-- Flappy Lab (js/games/flappy.js) y los puzles propios (js/logic/) se conservan, pero no se cargan -->
-  <script src="js/linkedin.js?v=20261205c"></script>
-  <script src="js/games/tetris.js?v=20261205c"></script>
-  <script src="js/games/g2048.js?v=20261205c"></script>
-  <script src="js/data/questions.js?v=20261205c"></script>
-  <script src="js/games/trivia.js?v=20261205c"></script>
-  <script src="js/games/bloq.js?v=20261205c"></script>
-  <script src="js/games/runner.js?v=20261205c"></script>
-  <script src="js/meditation.js?v=20261205c"></script>
+  <script src="js/linkedin.js?v=20261205d"></script>
+  <script src="js/games/tetris.js?v=20261205d"></script>
+  <script src="js/games/g2048.js?v=20261205d"></script>
+  <script src="js/data/questions.js?v=20261205d"></script>
+  <script src="js/games/trivia.js?v=20261205d"></script>
+  <script src="js/games/bloq.js?v=20261205d"></script>
+  <script src="js/games/runner.js?v=20261205d"></script>
+  <script src="js/meditation.js?v=20261205d"></script>
   <script>App.boot();</script>
+  <script>
+    (function () {
+      var d = new Date();
+      var today = d.getFullYear() === 2026 && d.getMonth() === 11 && d.getDate() === 17;
+      if (!today && !/[?&]hola\b/.test(location.search)) return;
+      var w = document.getElementById('welcome');
+      w.classList.remove('hidden');
+      var close = function () { w.classList.add('hidden'); };
+      document.getElementById('welcomeBtn').onclick = close;
+      w.addEventListener('click', function (e) { if (e.target === w) close(); });
+    })();
+  </script>
 </body>
 </html>
