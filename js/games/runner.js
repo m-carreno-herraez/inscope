@@ -7,11 +7,11 @@
      DATOS
      ==================================================================== */
   const LEVELS = [
-    { id: 'gontxi',    name: 'Gontxi',            speed: 100, dist: 1600, theme: 0, say: 'tere tengo una duda' },
+    { id: 'gontxi',    name: 'Gontxi',            speed: 100, dist: 1600, theme: 0, say: 'eres to lenta' },
     { id: 'marta',     name: 'Marta Villalonga',  speed: 130, dist: 2000, theme: 1, say: 'que lenta bro' },
     { id: 'marisa',    name: 'Marisa',            speed: 160, dist: 2400, theme: 2, say: 'me echabas de menos?' },
     { id: 'ale',       name: 'Ale Vázquez',       speed: 190, dist: 2800, theme: 3, say: 'nos vemos en las talent' },
-    { id: 'floquet',   name: 'Alexandre Floquet', speed: 220, dist: 3200, theme: 4, say: '...' },
+    { id: 'floquet',   name: 'Alexandre Floquet', speed: 220, dist: 3200, theme: 4, say: 'Despedida!' },
     { id: 'esperanza', name: 'Esperanza',         speed: 255, dist: 3400, theme: 5, say: 'ja ja' },
     { id: 'mercedes',  name: 'Mercedes Oblanca',  speed: 295, dist: 3600, theme: 6, say: 'el año que viene te quedas sin paleta' },
   ];
